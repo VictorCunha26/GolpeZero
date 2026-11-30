@@ -16,9 +16,16 @@ const visible = async locator => { await locator.waitFor({ state: "visible", tim
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 async function openApp(page) {
   await page.goto(base);
-  const start = button(page, "Entendi, começar");
-  if (await start.isVisible().catch(() => false)) await start.click();
-  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+  const first = page.getByRole("heading", { name: "Desconfie da urgência", exact: true });
+  const analysis = page.getByRole("heading", { name: "Analisar", exact: true });
+  await visible(first.or(analysis));
+  if (await first.isVisible()) await finishTutorial(page);
+  await visible(analysis);
+}
+async function finishTutorial(page) {
+  await button(page, "Próximo passo").click();
+  await button(page, "Próximo passo").click();
+  await button(page, "Entendi, começar").click();
 }
 async function audit(page) {
   if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({ path: axe });
@@ -63,11 +70,25 @@ async function demo(page, name) {
 
 test("tutorial inicial com exemplos leva à análise e o chat permite interações", () => pageFor({}, async page => {
   await page.goto(base);
-  await visible(page.getByRole("heading", { name: "Antes de clicar, confira." }));
-  assert.equal(await page.locator(".tutorial-card").count(), 3);
+  await visible(page.getByRole("heading", { name: "Desconfie da urgência" }));
+  assert.equal(await page.locator(".tutorial-card").count(), 1);
+  await visible(page.getByText("Exemplo de mensagem", { exact: true }));
+  await page.keyboard.press("ArrowRight");
+  await visible(page.getByText("Passo 1 de 3", { exact: true }));
   await audit(page);
+  await button(page, "Próximo passo").click();
+  await visible(page.getByText("Exemplo de link", { exact: true }));
+  assert.equal(await page.getByText("Exemplo de mensagem", { exact: true }).count(), 0);
+  assert.equal(await page.locator(":focus").textContent(), "Confira antes de clicar");
+  await audit(page);
+  await button(page, "Próximo passo").click();
+  await visible(page.getByText("Exemplo de print de conversa", { exact: true }));
+  await audit(page);
+  await button(page, "Voltar").click();
+  await visible(page.getByText("Passo 2 de 3", { exact: true }));
+  await button(page, "Próximo passo").click();
   await button(page, "Entendi, começar").click();
-  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+  await visible(page.getByRole("heading", { name: "Analisar", exact: true }));
   await button(page, "Menu").click();
   await button(page, "Chat com o Doutor").click();
   await visible(page.getByRole("heading", { name: "Chat com o Doutor" }));
@@ -101,11 +122,11 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
 
 test("teclado, campos, URL inválida e validação e prévia de imagem", () => pageFor({}, async page => {
   await page.goto(base);
-  await visible(page.getByRole("heading", { name: "Antes de clicar, confira." }));
+  await visible(page.getByRole("heading", { name: "Desconfie da urgência" }));
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").textContent(), "Ir para o conteúdo");
-  await button(page, "Entendi, começar").click();
-  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+  await finishTutorial(page);
+  await visible(page.getByRole("heading", { name: "Analisar", exact: true }));
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").textContent(), "Mensagem");
   await button(page, "Analisar possível golpe").click();
@@ -255,7 +276,7 @@ test("refluxo com ampliação de 200% e nomes na árvore de acessibilidade", () 
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
   assert.equal(await page.getByRole("tab", { name: "Mensagem" }).getAttribute("aria-selected"), "true");
   const tree = await page.locator("main").ariaSnapshot();
-  assert.match(tree, /heading "Recebeu uma mensagem suspeita\?"/);
+  assert.match(tree, /heading "Analisar"/);
   assert.match(tree, /textbox "Cole ou digite a mensagem"/);
   assert.match(tree, /button "Analisar possível golpe"/);
 }));
