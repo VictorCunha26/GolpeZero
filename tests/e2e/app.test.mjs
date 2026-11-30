@@ -171,6 +171,12 @@ test("toque, 320 px, modo fácil persistente e auditoria axe nas três telas", (
     await overflow();
   };
   await audit();
+  await button(page, "Menu").tap();
+  await page.locator("#site-menu summary").tap();
+  await visible(page.getByText("Na análise real, enviamos o conteúdo", { exact: false }));
+  const menu = await page.locator("#site-menu").boundingBox();
+  assert.ok(menu && menu.x >= 0 && menu.x + menu.width <= 320);
+  await button(page, "Menu").tap();
   await demo(page, "Pedido de Pix");
   await audit();
   await button(page, "O que fazer agora?").tap();

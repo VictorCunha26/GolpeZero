@@ -273,3 +273,9 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .menu-privacy summary { color: var(--white); }
 .menu-privacy p { width: min(28rem, calc(100vw - 4.5rem)); padding-bottom: .7rem; }
 .provider-note button { min-height: 3rem; }
+
+@media (max-width: 32rem) {
+  .top-inner { position: relative; }
+  .top-actions { position: static; }
+  .site-menu { top: 100%; max-height: 70svh; overflow-y: auto; }
+}
