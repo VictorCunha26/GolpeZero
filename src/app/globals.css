@@ -161,7 +161,7 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .example-window-top { display: flex; gap: .28rem; padding: .48rem .6rem; background: #dce2ed; }
 .example-window-top span { width: .43rem; height: .43rem; border-radius: 50%; background: #8d99ad; }
 .example-content { display: grid; gap: .5rem; padding: .8rem; }
-.example-label { color: #69758b; font-size: .62rem; font-weight: 800; letter-spacing: .09em; }
+.example-label { color: #46536b; font-size: .62rem; font-weight: 800; letter-spacing: .09em; }
 .example-message { display: block; padding: .7rem; border-radius: .55rem; background: white; font-size: .78rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 .example-visual.message .example-message { border-left: 3px solid #f4a16e; }
 .example-visual.link .example-message { color: #275b9c; text-decoration: underline; }
