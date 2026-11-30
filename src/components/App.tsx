@@ -6,6 +6,8 @@ import { responseSchema } from "../lib/schema";
 import { demos } from "../lib/demo";
 import Icon from "./Icon";
 import Upload from "./Upload";
+import Tutorial from "./Tutorial";
+import Chat from "./Chat";
 import { NextSteps, RiskResult } from "./Result";
 
 const modes = [
@@ -16,6 +18,8 @@ type Result = ReturnType<typeof responseSchema.parse>;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
+  const [view, setView] = useState<"tutorial" | "analyze" | "chat">("tutorial");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [screen, setScreen] = useState(0);
   const [easy, setEasy] = useState(false);
   const [mode, setMode] = useState<Mode>("message");
@@ -37,6 +41,9 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
 
   useEffect(() => {
     try { setEasy(sessionStorage.getItem("golpezero-easy") === "true"); } catch {}
+    try {
+      if (localStorage.getItem("golpezero-tutorial-done") === "true") setView("analyze");
+    } catch {}
     const connection = () => setOffline(!navigator.onLine);
     const offer = (event: Event) => { event.preventDefault(); setInstall(event as InstallEvent); };
     const installed = () => setInstall(null);
@@ -95,6 +102,18 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   function restart() {
     setMessage(""); setLink(""); setFile(null); setMode("message"); setResult(null);
     setError(""); setRetry(null); setIndex(0); setScreen(0);
+  }
+
+  function startApp() {
+    try { localStorage.setItem("golpezero-tutorial-done", "true"); } catch {}
+    setScreen(0);
+    setView("analyze");
+  }
+
+  function navigate(next: "tutorial" | "analyze" | "chat") {
+    setView(next);
+    setMenuOpen(false);
+    if (next === "analyze") setScreen(0);
   }
 
   async function submit(demo?: string) {
@@ -161,16 +180,27 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     <a className="skip" href="#main">Ir para o conteúdo</a>
     <header className="top">
       <div className="wrap flex items-center justify-between gap-3 top-inner">
-        <div className="brand"><img src="/brand/shield.png" width="44" height="44" alt="" /><span>Golpe<span>Zero</span></span></div>
-        <button className="mode-toggle" type="button" aria-label="Modo Fácil" aria-pressed={easy} onClick={() => {
-          const next = !easy;
-          setEasy(next);
-          setIndex(0);
-          try { sessionStorage.setItem("golpezero-easy", String(next)); } catch {}
-        }}><span aria-hidden="true" className="aa">Aa</span><span>Modo Fácil</span><span aria-hidden="true" className="switch" /></button>
+        <button className="brand brand-button" type="button" onClick={startApp} aria-label="GolpeZero, ir para análise"><img src="/brand/shield.png" width="44" height="44" alt="" /><span>Golpe<span>Zero</span></span></button>
+        <div className="top-actions">
+          {view !== "tutorial" && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+            <span>Menu</span><span aria-hidden="true" className={menuOpen ? "menu-icon open" : "menu-icon"}><i /><i /><i /></span>
+          </button>}
+          {view === "analyze" && <button className="mode-toggle" type="button" aria-label="Modo Fácil" aria-pressed={easy} onClick={() => {
+            const next = !easy;
+            setEasy(next);
+            setIndex(0);
+            try { sessionStorage.setItem("golpezero-easy", String(next)); } catch {}
+          }}><span aria-hidden="true" className="aa">Aa</span><span>Modo Fácil</span><span aria-hidden="true" className="switch" /></button>}
+          {menuOpen && <nav className="site-menu" id="site-menu" aria-label="Navegação principal">
+            <button type="button" onClick={() => navigate("analyze")}><Icon name="search" size={18} /> Analisar</button>
+            <button type="button" onClick={() => navigate("chat")}><Icon name="message" size={18} /> Chat com o Doutor</button>
+            <button type="button" onClick={() => navigate("tutorial")}><Icon name="shield" size={18} /> Ver tutorial</button>
+          </nav>}
+        </div>
       </div>
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
+      {view === "tutorial" ? <Tutorial onStart={startApp} /> : view === "chat" ? <Chat onAnalyze={() => navigate("analyze")} /> : <>
       <nav aria-label="Etapas da análise">
         <ol className="progress">
           {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>
@@ -235,11 +265,12 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           </div>
         </aside>}
       </div>
+      </>}
     </main>
     <footer className="wrap bottom">
       <details id="privacidade" className="privacy">
         <summary><Icon name="lock" size={18} /> Privacidade</summary>
-        <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
+        <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
       </details>
       {install && <button className="secondary" type="button" onClick={async () => {
         try { await install.prompt(); await install.userChoice; } finally { setInstall(null); }

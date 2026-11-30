@@ -14,6 +14,17 @@ const synthetic = { risk: "atencao", summary: "Há um pedido para agir hoje.", s
 const fixture = new URL("../fixtures/print.png", import.meta.url);
 const visible = async locator => { await locator.waitFor({ state: "visible", timeout: 7000 }); };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+async function openApp(page) {
+  await page.goto(base);
+  const start = button(page, "Entendi, começar");
+  if (await start.isVisible().catch(() => false)) await start.click();
+  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+}
+async function audit(page) {
+  if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({ path: axe });
+  const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })).violations);
+  assert.deepEqual(violations.map(issue => ({ id: issue.id, nodes: issue.nodes.map(node => node.target) })), []);
+}
 
 before(async () => {
   if (!process.env.TEST_BASE_URL) {
@@ -50,8 +61,29 @@ async function demo(page, name) {
   await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
 }
 
-test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({}, async page => {
+test("tutorial inicial com exemplos leva à análise e o chat permite interações", () => pageFor({}, async page => {
   await page.goto(base);
+  await visible(page.getByRole("heading", { name: "Antes de clicar, confira." }));
+  assert.equal(await page.locator(".tutorial-card").count(), 3);
+  await audit(page);
+  await button(page, "Entendi, começar").click();
+  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+  await button(page, "Menu").click();
+  await button(page, "Chat com o Doutor").click();
+  await visible(page.getByRole("heading", { name: "Chat com o Doutor" }));
+  await audit(page);
+  await button(page, "Resolver").click();
+  await button(page, "Resolvidas").click();
+  await visible(page.getByText("Conversa resolvida"));
+  await page.getByLabel("Mensagem", { exact: true }).fill("Preciso de ajuda.");
+  await button(page, "Enviar mensagem").click();
+  await visible(page.getByText("Preciso de ajuda."));
+  await visible(page.getByText("Esta conversa é um exemplo. Para analisar uma mensagem ou link, use a ferramenta de análise."));
+  await visible(page.getByText("Chat ilustrativo: mensagens não são enviadas a um atendente nem ficam salvas."));
+}));
+
+test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({}, async page => {
+  await openApp(page);
   for (const [name, risk] of [["Pedido de Pix", "RISCO ALTO"], ["Aviso de bloqueio", "ATENÇÃO"], ["Prêmio com taxa", "RISCO ALTO"], ["Lembrete comum", "RISCO BAIXO"]]) {
     await demo(page, name);
     await visible(page.getByText(risk, { exact: true }));
@@ -68,7 +100,7 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
 }));
 
 test("teclado, campos, URL inválida e validação e prévia de imagem", () => pageFor({}, async page => {
-  await page.goto(base);
+  await openApp(page);
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").textContent(), "Ir para o conteúdo");
   await button(page, "Analisar possível golpe").click();
@@ -95,7 +127,7 @@ test("teclado, campos, URL inválida e validação e prévia de imagem", () => p
 }));
 
 test("toque, 320 px, modo fácil persistente e auditoria axe nas três telas", () => pageFor({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: "reduce" }, async page => {
-  await page.goto(base);
+  await openApp(page);
   await button(page, "Modo Fácil").tap();
   const overflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const audit = async () => {
@@ -127,7 +159,7 @@ test("áudio não toca sozinho, pode pausar, continuar e parar", () => pageFor({
       cancel: () => window.audioEvents.push("stop")
     }});
   });
-  await page.goto(base);
+  await openApp(page);
   await demo(page, "Lembrete comum");
   assert.deepEqual(await page.evaluate(() => window.audioEvents), []);
   await button(page, "Ouvir resultado").click();
@@ -148,7 +180,7 @@ test("erro, nova tentativa, cancelamento, rede e ausência de voz", () => pageFo
     if (attempt === 4) { await new Promise(resolve => setTimeout(resolve, 750)); return route.fulfill({ status: 503 }).catch(() => {}); }
     return route.fulfill({ json: { analysis: synthetic, demo: false } });
   });
-  await page.goto(base);
+  await openApp(page);
   await page.getByLabel("Cole ou digite a mensagem").fill("Exemplo para revisão.");
   await button(page, "Analisar possível golpe").click();
   await visible(page.getByText("A análise demorou mais que o esperado. Tente novamente."));
@@ -173,7 +205,7 @@ test("manifesto, instalação e navegação offline sem resultado salvo", () => 
       window.dispatchEvent(event);
     };
   }));
-  await page.goto(base);
+  await openApp(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await page.evaluate(() => window.offerInstall());
@@ -212,7 +244,7 @@ test("endpoint real valida entradas e não inventa resultado sem chave", async (
 
 
 test("refluxo com ampliação de 200% e nomes na árvore de acessibilidade", () => pageFor({ viewport: { width: 640, height: 900 } }, async page => {
-  await page.goto(base);
+  await openApp(page);
   await page.evaluate(() => { document.documentElement.style.zoom = "200%"; });
   await button(page, "Modo Fácil").click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
