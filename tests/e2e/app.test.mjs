@@ -105,11 +105,15 @@ test("tutorial com exemplos leva à análise e privacidade fica no menu", () => 
   assert.equal(await button(page, "Chat com o Doutor").count(), 0);
 }));
 
-test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({}, async page => {
+test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({ viewport: { width: 1440, height: 900 } }, async page => {
   await openApp(page);
   const form = await page.locator(".analysis-panel").boundingBox();
   const examples = await page.getByRole("complementary", { name: "Exemplos de demonstração" }).boundingBox();
   assert.ok(form && examples && examples.x >= form.x + form.width);
+  const viewport = page.viewportSize();
+  assert.ok(viewport && Math.abs(form.x - (viewport.width - examples.x - examples.width)) <= 2);
+  const messageField = await page.getByLabel("Cole ou digite a mensagem").boundingBox();
+  assert.ok(messageField && messageField.height >= 320);
   for (const [name, risk] of [["Pedido de Pix", "RISCO ALTO"], ["Aviso de bloqueio", "ATENÇÃO"], ["Prêmio com taxa", "RISCO ALTO"], ["Lembrete comum", "RISCO BAIXO"]]) {
     await demo(page, name);
     await visible(page.getByText(risk, { exact: true }));
