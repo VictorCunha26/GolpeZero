@@ -58,7 +58,7 @@ O limite é de 12 requisições por minuto por origem estimada e por instância.
 
 ## Privacidade
 
-As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem banco de dados, contas ou histórico. Só a preferência do Modo Fácil fica no armazenamento local da sessão. O serviço não registra o corpo nem inclui dados privados na URL. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
+As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. Só a preferência do Modo Fácil fica no armazenamento local da sessão. O serviço não registra o corpo nem inclui dados privados na URL. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
 
 [Controles e retenção de dados da API da OpenAI](https://developers.openai.com/api/docs/guides/your-data)
 
@@ -73,3 +73,7 @@ As entradas existem na memória durante o uso e são apagadas da interface depoi
 ## Visão original
 
 A [proposta original do projeto](docs/VISAO-ORIGINAL.md) descreve funcionalidades além do escopo desta versão do MVP.
+
+## Backend de detecção
+
+Consulte a [documentação do backend](docs/BACKEND.md) para entender pontuação, evidências, migração do Supabase, privacidade e validação de deploy.
