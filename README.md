@@ -58,7 +58,7 @@ O limite é de 12 requisições por minuto por origem estimada e por instância.
 
 ## Privacidade
 
-As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Assistivo fica no armazenamento da sessão. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
+As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não exige conta. O histórico opcional de remetentes fica no navegador. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Assistivo fica no armazenamento da sessão. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
 
 [Controles e retenção de dados da API da OpenAI](https://developers.openai.com/api/docs/guides/your-data)
 
@@ -77,3 +77,9 @@ A [proposta original do projeto](docs/VISAO-ORIGINAL.md) descreve funcionalidade
 ## Backend de detecção
 
 Consulte a [documentação do backend](docs/BACKEND.md) para entender pontuação, evidências, migração do Supabase, privacidade e validação de deploy.
+
+## Histórico local de remetentes
+
+Abra **Verificar remetente** na tela Analisar e informe o telefone com DDD, o e-mail ou o domínio. Um registro anterior mostra um aviso no formulário. É possível registrar uma suspeita manualmente. Análises com atenção ou risco alto também registram o identificador informado. Resultados de demonstração ficam fora do histórico automático.
+
+Em **Menu → Histórico de remetentes**, confira registros dos últimos 90 dias e remova entradas. Ficam salvos no navegador somente o identificador derivado por HMAC-SHA-256, o rótulo mascarado, a contagem e a data. O identificador digitado nesse campo fica fora das requisições de análise.

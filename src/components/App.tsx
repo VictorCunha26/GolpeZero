@@ -7,6 +7,8 @@ import { demos } from "../lib/demo";
 import Icon from "./Icon";
 import Upload from "./Upload";
 import Tutorial from "./Tutorial";
+import { SenderField, SenderHistory } from "./SenderHistory";
+import { recordSender } from "../lib/sender-history";
 import { NextSteps, RiskResult } from "./Result";
 
 const modes = [
@@ -16,7 +18,7 @@ type Result = ReturnType<typeof responseSchema.parse>;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
-  const [view, setView] = useState<"tutorial" | "analyze">("tutorial");
+  const [view, setView] = useState<"tutorial" | "analyze" | "history">("tutorial");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const [privacyRequested, setPrivacyRequested] = useState(false);
@@ -118,13 +120,13 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     setView("analyze");
   }
 
-  function navigate(next: "tutorial" | "analyze") {
+  function navigate(next: "tutorial" | "analyze" | "history") {
     setView(next);
     setMenuOpen(false);
     if (next === "analyze") setScreen(0);
   }
 
-  async function submit(demo?: string) {
+  async function submit(demo?: string, sender?: string) {
     if (request.current) return;
     setError("");
     setRetry(null);
@@ -152,6 +154,8 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       }
       const parsed = responseSchema.safeParse(payload);
       if (!parsed.success || parsed.data.demo !== Boolean(demo)) throw new Error("Não recebemos uma resposta completa. Tente novamente.");
+      if (!demo && sender && parsed.data.analysis.risk !== "baixo") await recordSender(sender).catch(() => {});
+      if (controller.signal.aborted) return;
       setResult(parsed.data);
       setMessage(""); setLink(""); setFile(null);
       setScreen(1);
@@ -173,7 +177,8 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
 
   function handleForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void submit(retry?.demo);
+    const sender = new FormData(event.currentTarget).get("sender");
+    void submit(retry?.demo, typeof sender === "string" ? sender : undefined);
   }
 
   function cancel() {
@@ -201,6 +206,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           }}><span aria-hidden="true" className="aa">Aa</span><span>Modo Assistivo</span><span aria-hidden="true" className="switch" /></button>
           {menuOpen && <nav className="site-menu" id="site-menu" aria-label="Navegação principal">
             <button type="button" onClick={() => navigate("analyze")}><Icon name="search" size={18} /> Analisar</button>
+            <button type="button" onClick={() => navigate("history")}><Icon name="shield" size={18} /> Histórico de remetentes</button>
             <button type="button" onClick={() => navigate("tutorial")}><Icon name="shield" size={18} /> Ver tutorial</button>
             {install && <button type="button" onClick={async () => {
               try {
@@ -214,14 +220,14 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
             }}><Icon name="upload" size={18} /> Instalar GolpeZero</button>}
             <details id="privacidade" className="privacy menu-privacy" ref={privacyDetails}>
               <summary><Icon name="lock" size={18} /> Privacidade</summary>
-              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Cubra ou remova CPF, senhas, códigos e dados bancários antes de enviar.</p>
+              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O histórico de remetentes guarda registros mascarados neste navegador. O histórico mostra os registros dos últimos 90 dias. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Cubra ou remova CPF, senhas, códigos e dados bancários antes de enviar.</p>
             </details>
           </nav>}
         </div>
       </div>
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
-      {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : <>
+      {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : view === "history" ? <SenderHistory back={() => navigate("analyze")} /> : <>
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
       <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : "workspace result-view"}>
         <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
@@ -255,6 +261,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                   </> : <Upload file={file} onFile={setFile} report={text => { setError(text); setRetry(null); }} />)}
                 </div>)}
                 {((mode === "message" && message) || (mode === "link" && link)) && <button type="button" className="text-button clear" onClick={clear}>Limpar {mode === "message" ? "mensagem" : "link"}</button>}
+                <SenderField />
               </fieldset>
               <div className="feedback" role="alert">{error}</div>
               <div>{busy && <p className="loading">Estamos analisando. Isso pode levar alguns segundos.</p>}</div>

@@ -355,3 +355,44 @@ test("health público expõe somente status, dependências e versão", async () 
   assert.equal(health.status, "degraded");
   assert.match(health.version, /^\d+\.\d+\.\d+$/);
 });
+
+test("histórico local reconhece telefone recorrente e permite remover o registro", () => pageFor({}, async page => {
+  await openApp(page);
+  const field = page.getByLabel("Telefone, e-mail ou domínio do remetente");
+  await page.getByText("Verificar remetente", { exact: true }).click();
+  await field.fill("(11) 91234-5678");
+  await button(page, "Registrar suspeita").click();
+  await visible(page.getByText(/Remetente marcado como suspeito/));
+  const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
+  assert.ok(stored && !stored.includes("11912345678") && !stored.includes("91234-5678"));
+  await page.reload();
+  await page.getByText("Verificar remetente", { exact: true }).click();
+  await field.fill("+55 11 91234-5678");
+  await visible(page.getByText(/Este remetente já aparece no seu histórico/));
+  await button(page, "Registrar suspeita").click();
+  await visible(page.getByText(/2 registros neste navegador/));
+  await button(page, "Menu").click();
+  await button(page, "Histórico de remetentes").click();
+  await visible(page.getByText("Telefone final 5678", { exact: true }));
+  await visible(page.getByText(/2 registros ·/));
+  await button(page, "Remover Telefone final 5678").click();
+  await visible(page.getByText("Nenhum remetente registrado.", { exact: true }));
+}));
+
+test("análise de atenção associa remetente local sem enviar o e-mail à API", () => pageFor({ serviceWorkers: "block" }, async page => {
+  await page.route("**/api/analyze", route => {
+    assert.ok(!route.request().postData().includes("origem@example.invalid"));
+    return route.fulfill({ json: { analysis: synthetic, demo: false } });
+  });
+  await openApp(page);
+  await page.getByLabel("Cole ou digite a mensagem").fill("Confira o aviso.");
+  await page.getByText("Verificar remetente", { exact: true }).click();
+  await page.getByLabel("Telefone, e-mail ou domínio do remetente").fill("origem@example.invalid");
+  await button(page, "Analisar possível golpe").click();
+  await visible(page.getByRole("heading", { name: "Resultado", exact: true }));
+  await button(page, "Menu").click();
+  await button(page, "Histórico de remetentes").click();
+  await visible(page.getByText("E-mail o•••@e•••", { exact: true }));
+  const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
+  assert.ok(stored && !stored.includes("origem@example.invalid"));
+}));
