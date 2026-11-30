@@ -238,10 +238,11 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .result-options .speech { margin-top: 0; }
 
 .main:has(.result-view) { text-align: center; }
-.result-brief .primary { position: relative; justify-content: center; padding-inline: 2.75rem; }
-.result-brief .primary svg { position: absolute; inset-inline-end: .85rem; }
+.result-view .primary { position: relative; justify-content: center; padding-inline: 2.75rem; }
+.result-view .primary svg { position: absolute; inset-inline-end: .85rem; }
 .result-options { justify-content: center; }
-.result-options .speech .actions { justify-content: center; }
+.result-view .actions { justify-content: center; }
+.result-view .step-list { text-align: start; }
 .result-reasons > :not(summary) { text-align: start; }
 @media (min-width: 62rem) {
   .site:has(.result-view) { display: flex; flex-direction: column; }
