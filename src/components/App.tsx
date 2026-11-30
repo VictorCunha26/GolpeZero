@@ -220,7 +220,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
         </ol>
       </nav>}
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
-      <div className={screen === 0 ? "workspace analysis-home" : "workspace"}>
+      <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : "workspace"}>
         <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
           <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Veja o que encontramos" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
@@ -251,17 +251,28 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
               <p className="privacy-note"><Icon name="lock" size={17} /> <span>Evite enviar senhas, códigos e dados bancários.</span></p>
               {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <button type="button" onClick={() => { setMenuOpen(true); setPrivacyRequested(true); }}>Veja como seus dados são usados</button>.</p>}
             </form><div className="sr-only" role="status">{busy ? "Estamos analisando. Isso pode levar alguns segundos." : ""}</div>
-            {demoMode && <details className="demo">
-              <summary>Experimentar exemplos</summary>
-              <p className="muted small">Exemplos prontos. Análise própria indisponível.</p>
-              <ul>
-                {demos.map(demo => <li key={demo.id}><button type="button" className="secondary" disabled={busy || offline} onClick={() => void submit(demo.id)}>{demo.label}</button><span>{demo.sample}</span></li>)}
-              </ul>
-            </details>}
           </>}
           {screen === 1 && result && <RiskResult data={result.analysis} demo={result.demo} easy={easy} guide={() => { setIndex(0); setScreen(2); }} restart={restart} />}
           {screen === 2 && result && <NextSteps data={result.analysis} demo={result.demo} easy={easy} index={index} setIndex={setIndex} back={() => setScreen(1)} restart={restart} />}
         </div>
+        {screen === 0 && demoMode && <aside className="card examples-panel" aria-label="Exemplos de demonstração">
+          <details className="demo" open>
+            <summary>Experimentar exemplos</summary>
+            <p className="muted small">Demonstração com respostas prontas.</p>
+            <ul className="example-list">
+              {demos.map(demo => <li key={demo.id}>
+                <button className="example-option" type="button" disabled={busy || offline}
+                  aria-labelledby={`example-name-${demo.id}`} aria-describedby={`example-sample-${demo.id}`}
+                  onClick={() => void submit(demo.id)}>
+                  <span className="example-option-title">
+                    <strong id={`example-name-${demo.id}`}>{demo.label}</strong><Icon name="arrow" size={18} />
+                  </span>
+                  <span className="example-option-sample" id={`example-sample-${demo.id}`}>{demo.sample}</span>
+                </button>
+              </li>)}
+            </ul>
+          </details>
+        </aside>}
       </div>
       </>}
     </main>

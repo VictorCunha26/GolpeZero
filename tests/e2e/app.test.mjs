@@ -107,6 +107,9 @@ test("tutorial com exemplos leva à análise e privacidade fica no menu", () => 
 
 test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({}, async page => {
   await openApp(page);
+  const form = await page.locator(".analysis-panel").boundingBox();
+  const examples = await page.getByRole("complementary", { name: "Exemplos de demonstração" }).boundingBox();
+  assert.ok(form && examples && examples.x >= form.x + form.width);
   for (const [name, risk] of [["Pedido de Pix", "RISCO ALTO"], ["Aviso de bloqueio", "ATENÇÃO"], ["Prêmio com taxa", "RISCO ALTO"], ["Lembrete comum", "RISCO BAIXO"]]) {
     await demo(page, name);
     await visible(page.getByText(risk, { exact: true }));
@@ -157,6 +160,9 @@ test("teclado, campos, URL inválida e validação e prévia de imagem", () => p
 test("toque, 320 px, modo assistivo persistente e auditoria axe nas três telas", () => pageFor({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: "reduce" }, async page => {
   await openApp(page);
   await button(page, "Modo Assistivo").tap();
+  const form = await page.locator(".analysis-panel").boundingBox();
+  const examples = await page.getByRole("complementary", { name: "Exemplos de demonstração" }).boundingBox();
+  assert.ok(form && examples && examples.y >= form.y + form.height);
   const overflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const audit = async () => {
     if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({ path: axe });
