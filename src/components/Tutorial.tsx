@@ -1,61 +1,72 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
-const examples = [
+const steps = [
   {
-    number: "01",
     title: "Desconfie da urgência",
-    description: "Mensagens que ameaçam bloquear sua conta ou pedem uma ação imediata merecem atenção.",
+    description: "Ameaçar um bloqueio para fazer você agir depressa é um sinal de risco.",
     kind: "message",
-    label: "AVISO IMPORTANTE",
-    text: "Sua conta será bloqueada hoje. Regularize agora.",
+    label: "Exemplo de mensagem",
+    text: "Sua conta será bloqueada hoje. Regularize agora para evitar o cancelamento.",
+    action: "Abra o aplicativo oficial do banco para conferir se há algum aviso.",
   },
   {
-    number: "02",
     title: "Confira antes de clicar",
-    description: "Não abra o endereço. O GolpeZero lê o link como texto e ajuda a identificar sinais suspeitos.",
+    description: "Um endereço pode parecer oficial sem pertencer à empresa. O GolpeZero lê o endereço sem abrir o site.",
     kind: "link",
-    label: "LINK RECEBIDO",
-    text: "https://banco-seguro.exemplo.com",
+    label: "Exemplo de link",
+    text: "https://banco-seguro.exemplo.invalid/atualizar",
+    action: "No GolpeZero, escolha Link e cole o endereço que recebeu.",
   },
   {
-    number: "03",
-    title: "Envie uma captura",
-    description: "Também dá para analisar uma imagem da conversa. Esconda seus dados pessoais antes.",
+    title: "Envie uma captura de tela",
+    description: "Um print pode mostrar a conversa e o pedido suspeito, mesmo quando você não consegue copiar o texto.",
     kind: "image",
-    label: "CAPTURA DE TELA",
-    text: "Mensagem, anúncio ou conversa",
+    label: "Exemplo de print de conversa",
+    text: "Mãe, troquei de número. Faz um Pix de R$ 150 pra mim? Preciso agora.",
+    action: "Esconda nomes, telefones e dados bancários no print. Depois escolha Imagem no GolpeZero.",
   },
-];
+] as const;
 
 export default function Tutorial({ onStart }: { onStart: () => void }) {
+  const [index, setIndex] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(0);
+  const step = steps[index];
+  const last = index === steps.length - 1;
+
+  useEffect(() => {
+    if (previous.current === index) return;
+    previous.current = index;
+    heading.current?.focus();
+    window.scrollTo(0, 0);
+  }, [index]);
+
   return <section className="tutorial" aria-labelledby="tutorial-title">
     <div className="tutorial-heading">
-      <span className="eyebrow"><Icon name="shield" size={18} /> Guia rápido</span>
-      <h1 id="tutorial-title">Antes de clicar, confira.</h1>
-      <p className="intro">O GolpeZero ajuda você a observar sinais de risco em mensagens, links e imagens. Veja como usar:</p>
+      <span className="eyebrow"><Icon name="shield" size={18} /> Passo {index + 1} de {steps.length}</span>
+      <h1 id="tutorial-title" ref={heading} tabIndex={-1}>{step.title}</h1>
+      <p className="intro">{step.description}</p>
     </div>
-    <div className="tutorial-grid">
-      {examples.map(example => <article className="tutorial-card card" key={example.number}>
-        <div className={`example-visual ${example.kind}`} aria-hidden="true">
-          <div className="example-window">
-            <div className="example-window-top"><span /><span /><span /></div>
-            <div className="example-content">
-              <span className="example-label">{example.label}</span>
-              <span className="example-message">{example.text}</span>
-            </div>
+    <article className="tutorial-card card">
+      <div className={`example-visual ${step.kind}`}>
+        <div className="example-window">
+          <div className="example-window-top" aria-hidden="true"><span /><span /><span /></div>
+          <div className="example-content">
+            <h2 className="example-label">{step.label}</h2>
+            <p className="example-message">{step.text}</p>
           </div>
         </div>
-        <div className="tutorial-copy">
-          <span className="tutorial-number">{example.number}</span>
-          <div><h2>{example.title}</h2><p>{example.description}</p></div>
-        </div>
-      </article>)}
-    </div>
+      </div>
+      <div className="tutorial-copy"><p><strong>O que fazer</strong> {step.action}</p></div>
+    </article>
     <div className="tutorial-footer">
-      <p><Icon name="lock" size={18} /> Não envie senhas, códigos ou dados bancários.</p>
-      <button className="primary tutorial-start" type="button" onClick={onStart}>Entendi, começar <Icon name="arrow" /></button>
+      {index > 0 && <button className="secondary" type="button" onClick={() => setIndex(index - 1)}>Voltar</button>}
+      <button className="primary tutorial-start" type="button" onClick={() => last ? onStart() : setIndex(index + 1)}>
+        {last ? "Entendi, começar" : "Próximo passo"} <Icon name="arrow" />
+      </button>
     </div>
   </section>;
 }

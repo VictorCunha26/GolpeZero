@@ -149,33 +149,37 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .with-aside .flow { margin-inline: auto; width: min(100%, 43rem); }
 .with-aside h1, .with-aside .intro { margin-inline: auto; text-align: center; }
 .side { display: none; }
-.tutorial { width: min(100%, 68rem); margin: 0 auto; padding-block: .6rem 1.5rem; }
-.tutorial-heading { max-width: 45rem; margin: 0 auto 1.8rem; text-align: center; }
+.site.tutorial-view { display: flex; flex-direction: column; }
+.tutorial-view .main { display: flex; flex: 1; padding-block: clamp(.85rem, 3vh, 2rem); }
+.tutorial-view .bottom { display: none; }
+.tutorial { width: min(100%, 46rem); margin-inline: auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(.85rem, 2.5vh, 1.6rem); }
+.tutorial-heading { max-width: 45rem; margin-inline: auto; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .7rem; color: var(--lime); font-size: .86em; font-weight: 750; letter-spacing: .035em; }
 .tutorial-heading h1, .chat-heading h1 { margin-bottom: .65rem; }
 .tutorial-heading .intro { margin: 0 auto; }
-.tutorial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
 .tutorial-card { overflow: hidden; }
-.example-visual { display: grid; min-height: 10.5rem; place-items: center; padding: 1rem; background: linear-gradient(140deg, #1a2848, #0b1230); }
-.example-window { width: min(100%, 19rem); min-height: 7.8rem; overflow: hidden; border: 1px solid #53617f; border-radius: .7rem; background: #f0f3f8; color: #17213b; box-shadow: 0 .6rem 1.5rem #0003; transform: rotate(-1deg); }
+.example-visual { display: grid; min-height: clamp(8rem, 24vh, 14rem); place-items: center; padding: 1rem; background: linear-gradient(140deg, #1a2848, #0b1230); }
+.example-window { width: min(100%, 36rem); overflow: hidden; border: 1px solid #53617f; border-radius: .7rem; background: #f0f3f8; color: #17213b; box-shadow: 0 .6rem 1.5rem #0003;  }
 .example-window-top { display: flex; gap: .28rem; padding: .48rem .6rem; background: #dce2ed; }
 .example-window-top span { width: .43rem; height: .43rem; border-radius: 50%; background: #8d99ad; }
 .example-content { display: grid; gap: .5rem; padding: .8rem; }
-.example-label { color: #46536b; font-size: .62rem; font-weight: 800; letter-spacing: .09em; }
-.example-message { display: block; padding: .7rem; border-radius: .55rem; background: white; font-size: .78rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.example-label { color: #46536b; font-size: .88em; font-weight: 800; }
+.example-message { display: block; padding: .7rem; border-radius: .55rem; background: white; font-size: 1em; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 .example-visual.message .example-message { border-left: 3px solid #f4a16e; }
-.example-visual.link .example-message { color: #275b9c; text-decoration: underline; }
+.example-visual.link .example-message { color: #275b9c; }
 .example-visual.image .example-window { background: #dce6f3; }
-.example-visual.image .example-content { min-height: 6rem; align-content: center; text-align: center; }
+.example-visual.image .example-content { align-content: center; }
 .example-visual.image .example-message { border: 1px dashed #7b91b6; background: #eff5fc; }
 .tutorial-copy { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; }
-.tutorial-number { display: grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center; border: 1px solid #526185; border-radius: 50%; color: var(--lime); font-size: .78em; font-weight: 800; }
-.tutorial-copy h2 { margin: .05rem 0 .3rem; font-size: 1.02em; }
-.tutorial-copy p { color: var(--muted); font-size: .86em; line-height: 1.5; }
-.tutorial-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 58rem; margin: 1.5rem auto 0; }
-.tutorial-footer p { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .86em; }
-.tutorial-footer p svg { color: var(--lime); }
-.tutorial-start { width: auto; min-width: 14rem; margin: 0; }
+
+
+.tutorial-copy p { color: var(--muted); line-height: 1.5; }
+.tutorial-copy strong { display: block; color: var(--white); }
+.tutorial-footer { display: flex; align-items: stretch; gap: .65rem; }
+
+
+.tutorial-start { flex: 1; justify-content: space-between; margin: 0; }
 .chat-page { width: min(100%, 71rem); margin: 0 auto; }
 .chat-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .chat-heading .eyebrow { margin-bottom: .3rem; }
@@ -220,10 +224,10 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .send-button:hover { background: #ffab7b; }
 .chat-notice { min-height: 1.2rem; padding-top: .3rem; color: #ffb083; font-size: .72em; }
 @media (max-width: 48rem) {
-  .tutorial-grid { grid-template-columns: 1fr; }
-  .tutorial-card { display: grid; grid-template-columns: minmax(8rem, .8fr) 1.2fr; }
+
+
   .example-visual { min-height: 9rem; }
-  .tutorial-copy { align-self: center; }
+
   .chat-layout { grid-template-columns: 1fr; }
   .conversation-list { border-right: 0; border-bottom: 1px solid #3a3835; }
   .conversation { min-height: 31rem; }
@@ -235,10 +239,10 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
   .top-actions { gap: .35rem; }
   .mode-toggle { gap: .35rem; padding-inline: .5rem; font-size: .78em; }
   .menu-toggle { min-height: 2.7rem; padding-inline: .6rem; }
-  .tutorial-card { grid-template-columns: 1fr; }
+
   .example-visual { min-height: 8rem; }
-  .tutorial-footer { align-items: stretch; flex-direction: column; }
-  .tutorial-start { width: 100%; }
+
+
   .chat-heading { align-items: flex-start; flex-direction: column; gap: 0; }
   .example-badge { margin: 0 0 .5rem; }
   .chat-layout { min-height: 0; }

@@ -42,7 +42,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   useEffect(() => {
     try { setEasy(sessionStorage.getItem("golpezero-easy") === "true"); } catch {}
     try {
-      if (localStorage.getItem("golpezero-tutorial-done") === "true") setView("analyze");
+      if (localStorage.getItem("golpezero-tutorial-steps-done") === "true") setView("analyze");
     } catch {}
     const connection = () => setOffline(!navigator.onLine);
     const offer = (event: Event) => { event.preventDefault(); setInstall(event as InstallEvent); };
@@ -105,7 +105,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   }
 
   function startApp() {
-    try { localStorage.setItem("golpezero-tutorial-done", "true"); } catch {}
+    try { localStorage.setItem("golpezero-tutorial-steps-done", "true"); } catch {}
     setScreen(0);
     setView("analyze");
   }
@@ -176,7 +176,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     analysisButton.current?.focus();
   }
 
-  return <div className={easy ? "site easy" : "site"}>
+  return <div className={`site${easy ? " easy" : ""}${view === "tutorial" ? " tutorial-view" : ""}`}>
     <a className="skip" href="#main">Ir para o conteúdo</a>
     <header className="top">
       <div className="wrap flex items-center justify-between gap-3 top-inner">
