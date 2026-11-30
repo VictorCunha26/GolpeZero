@@ -30,9 +30,9 @@ export default function Upload({ file, onFile, report }: { file: File | null; on
     }} />}
     <p className="muted small" role="status">{file ? `Imagem escolhida: ${file.name}` : ""}</p>
     <div className="actions">
-      <button ref={trigger} className="secondary" type="button" onClick={() => picker.current?.click()} aria-describedby="upload-help"><Icon name="upload" />{file ? "Trocar imagem" : "Enviar imagem"}</button>
+      <button ref={trigger} className="secondary" type="button" onClick={() => picker.current?.click()} aria-describedby="privacy-warning upload-help"><Icon name="upload" />{file ? "Trocar imagem" : "Enviar imagem"}</button>
       {file && <button className="text-button" type="button" onClick={() => { onFile(null); report(""); trigger.current?.focus(); }}>Remover imagem</button>}
     </div>
-    <p className="muted small" id="upload-help">JPG, PNG ou WebP, até 4 MB. Se possível, esconda CPF, senhas, códigos e dados bancários.</p>
+    <p className="muted small" id="upload-help">JPG, PNG ou WebP, até 4 MB.</p>
   </div>;
 }

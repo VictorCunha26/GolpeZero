@@ -145,6 +145,7 @@ test("teclado, campos, URL inválida e validação e prévia de imagem", () => p
   assert.equal(await page.locator(":focus").textContent(), "Mensagem");
   await button(page, "Analisar possível golpe").click();
   await visible(page.getByText("Digite ou cole uma mensagem primeiro."));
+  await visible(page.getByText("Não envie dados pessoais", { exact: true }));
   await page.getByRole("tab", { name: "Mensagem" }).focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.locator(":focus").textContent(), "Link");
@@ -154,6 +155,7 @@ test("teclado, campos, URL inválida e validação e prévia de imagem", () => p
   await button(page, "Analisar possível golpe").click();
   await visible(page.getByText("Cole um link completo que comece com https:// ou http://."));
   await page.getByRole("tab", { name: "Imagem" }).click();
+  await visible(page.getByText("Cubra CPF, senhas, códigos e dados bancários antes de enviar o print.", { exact: true }));
   const picker = page.locator('input[type="file"]');
   await picker.setInputFiles({ name: "file.txt", mimeType: "text/plain", buffer: Buffer.from("test") });
   await visible(page.getByText("Escolha uma imagem JPG, PNG ou WebP."));

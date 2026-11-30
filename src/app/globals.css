@@ -67,7 +67,9 @@ fieldset .small:empty { display: none; }
 .clear { font-size: .85em; }
 .center { display: flex; width: fit-content; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-.privacy-note { margin-top: .8rem; text-align: start; font-size: .81em; color: var(--muted); display: flex; align-items: center; gap: .5rem; }
+.privacy-warning { display: flex; align-items: flex-start; gap: .65rem; margin-bottom: 1rem; padding: .75rem .85rem; border: 1px solid #775932; border-inline-start: .3rem solid #ffcc78; border-radius: .65rem; color: #ffedcf; background: #30251b; }
+.privacy-warning strong { color: #ffdc9d; }
+.privacy-warning svg { margin-top: .15em; color: #ffdc9d; }
 svg { flex-shrink: 0; }
 .feedback:not(:empty), .loading { margin-top: .8rem; padding: .65rem .8rem; border-radius: .6rem; background: #273047; color: #fff; }
 .feedback:not(:empty) { border-left: 4px solid #ffb59f; }

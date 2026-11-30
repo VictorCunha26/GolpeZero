@@ -214,7 +214,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
             }}><Icon name="upload" size={18} /> Instalar GolpeZero</button>}
             <details id="privacidade" className="privacy menu-privacy" ref={privacyDetails}>
               <summary><Icon name="lock" size={18} /> Privacidade</summary>
-              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
+              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Cubra ou remova CPF, senhas, códigos e dados bancários antes de enviar.</p>
             </details>
           </nav>}
         </div>
@@ -229,7 +229,16 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {screen === 0 && <>
 
             <form className="form-card" onSubmit={handleForm} noValidate aria-busy={busy}>
-              <fieldset disabled={busy}>
+              <div className="privacy-warning" id="privacy-warning">
+                <Icon name="lock" />
+                <div>
+                  <p><strong>Não envie dados pessoais</strong></p>
+                  <p>{mode === "image"
+                    ? "Cubra CPF, senhas, códigos e dados bancários antes de enviar o print."
+                    : "Remova CPF, senhas, códigos e dados bancários antes de enviar."}</p>
+                </div>
+              </div>
+              <fieldset disabled={busy} aria-describedby="privacy-warning">
                 <legend className="sr-only">Tipo de conteúdo</legend>
                 <div role="tablist" aria-label="Tipo de conteúdo" className="tabs">
                   {modes.map(({ id, label }, i) => <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={mode === id} aria-controls={`panel-${id}`} tabIndex={mode === id ? 0 : -1} onKeyDown={event => tabKey(event, i)} onClick={() => setTab(id)}><Icon name={id} />{label}</button>)}
@@ -251,7 +260,6 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
               <div>{busy && <p className="loading">Estamos analisando. Isso pode levar alguns segundos.</p>}</div>
               <button ref={analysisButton} aria-disabled={busy || offline} className="primary analyze-submit" type="submit"><Icon name="search" />{retry ? "Tentar novamente" : "Analisar possível golpe"}<Icon name="arrow" /></button>
               {busy && <button ref={cancellation} className="text-button center" type="button" onClick={cancel}>Cancelar análise</button>}
-              <p className="privacy-note"><Icon name="lock" size={17} /> <span>Evite enviar senhas, códigos e dados bancários.</span></p>
               {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <button type="button" onClick={() => { setMenuOpen(true); setPrivacyRequested(true); }}>Veja como seus dados são usados</button>.</p>}
             </form><div className="sr-only" role="status">{busy ? "Estamos analisando. Isso pode levar alguns segundos." : ""}</div>
           </>}
