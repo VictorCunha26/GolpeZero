@@ -134,3 +134,120 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 }
 .provider-note { margin-top: .3rem; text-align: center; font-size: .81em; color: var(--muted); }
 .provider-note a { color: var(--lime); text-decoration: underline; text-underline-offset: .19em; }
+.brand-button { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; }
+.top-actions { position: relative; display: flex; align-items: center; gap: .65rem; }
+.menu-toggle { min-height: 3rem; display: inline-flex; align-items: center; gap: .65rem; border: 1px solid var(--border); border-radius: .75rem; padding: .5rem .85rem; background: #101a39; color: var(--white); font: inherit; font-size: .92em; font-weight: 700; }
+.menu-icon { display: grid; gap: 4px; width: 1.2rem; }
+.menu-icon i { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform .18s ease, opacity .18s ease; }
+.menu-icon.open i:first-child { transform: translateY(6px) rotate(45deg); }
+.menu-icon.open i:nth-child(2) { opacity: 0; }
+.menu-icon.open i:last-child { transform: translateY(-6px) rotate(-45deg); }
+.site-menu { position: absolute; z-index: 5; top: calc(100% + .55rem); right: 0; display: grid; min-width: 13rem; padding: .4rem; border: 1px solid var(--border); border-radius: .8rem; background: #101a39; box-shadow: 0 1rem 2rem #0005; }
+.site-menu button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .7rem; border: 0; border-radius: .5rem; background: transparent; color: var(--white); text-align: left; font: inherit; font-size: .9em; }
+.site-menu button:hover { background: #263453; }
+.workspace.with-aside { grid-template-columns: minmax(0, 1fr); }
+.with-aside .flow { margin-inline: auto; width: min(100%, 43rem); }
+.with-aside h1, .with-aside .intro { margin-inline: auto; text-align: center; }
+.side { display: none; }
+.tutorial { width: min(100%, 68rem); margin: 0 auto; padding-block: .6rem 1.5rem; }
+.tutorial-heading { max-width: 45rem; margin: 0 auto 1.8rem; text-align: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .7rem; color: var(--lime); font-size: .86em; font-weight: 750; letter-spacing: .035em; }
+.tutorial-heading h1, .chat-heading h1 { margin-bottom: .65rem; }
+.tutorial-heading .intro { margin: 0 auto; }
+.tutorial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.tutorial-card { overflow: hidden; }
+.example-visual { display: grid; min-height: 10.5rem; place-items: center; padding: 1rem; background: linear-gradient(140deg, #1a2848, #0b1230); }
+.example-window { width: min(100%, 19rem); min-height: 7.8rem; overflow: hidden; border: 1px solid #53617f; border-radius: .7rem; background: #f0f3f8; color: #17213b; box-shadow: 0 .6rem 1.5rem #0003; transform: rotate(-1deg); }
+.example-window-top { display: flex; gap: .28rem; padding: .48rem .6rem; background: #dce2ed; }
+.example-window-top span { width: .43rem; height: .43rem; border-radius: 50%; background: #8d99ad; }
+.example-content { display: grid; gap: .5rem; padding: .8rem; }
+.example-label { color: #69758b; font-size: .62rem; font-weight: 800; letter-spacing: .09em; }
+.example-message { display: block; padding: .7rem; border-radius: .55rem; background: white; font-size: .78rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.example-visual.message .example-message { border-left: 3px solid #f4a16e; }
+.example-visual.link .example-message { color: #275b9c; text-decoration: underline; }
+.example-visual.image .example-window { background: #dce6f3; }
+.example-visual.image .example-content { min-height: 6rem; align-content: center; text-align: center; }
+.example-visual.image .example-message { border: 1px dashed #7b91b6; background: #eff5fc; }
+.tutorial-copy { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; }
+.tutorial-number { display: grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center; border: 1px solid #526185; border-radius: 50%; color: var(--lime); font-size: .78em; font-weight: 800; }
+.tutorial-copy h2 { margin: .05rem 0 .3rem; font-size: 1.02em; }
+.tutorial-copy p { color: var(--muted); font-size: .86em; line-height: 1.5; }
+.tutorial-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 58rem; margin: 1.5rem auto 0; }
+.tutorial-footer p { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .86em; }
+.tutorial-footer p svg { color: var(--lime); }
+.tutorial-start { width: auto; min-width: 14rem; margin: 0; }
+.chat-page { width: min(100%, 71rem); margin: 0 auto; }
+.chat-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.chat-heading .eyebrow { margin-bottom: .3rem; }
+.chat-heading h1 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.5rem); }
+.example-badge { display: inline-flex; margin-bottom: .6rem; padding: .3rem .6rem; border: 1px solid #b86a43; border-radius: 2rem; color: #ffb083; font-size: .75em; font-weight: 700; white-space: nowrap; }
+.chat-layout { display: grid; min-height: 37rem; grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); overflow: hidden; background: #111314; border-color: #3a3835; }
+.conversation-list { padding: 1.1rem; border-right: 1px solid #3a3835; background: #191a1b; }
+.conversation-list h2 { margin: 0 0 .8rem; font-size: 1.1em; }
+.conversation-search { display: flex; align-items: center; gap: .5rem; min-height: 2.9rem; padding: 0 .65rem; border: 1px solid #514941; border-radius: .6rem; background: #0e0e0e; color: #c9c4bf; }
+.conversation-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: white; font: inherit; font-size: .8em; }
+.conversation-search input::placeholder { color: #aaa39d; }
+.conversation-search:focus-within { outline: 3px solid #ffab7b; outline-offset: 2px; }
+.conversation-filters { display: flex; flex-wrap: wrap; gap: .35rem; padding-block: .75rem; }
+.conversation-filters button { min-height: 2rem; padding: .3rem .5rem; border: 1px solid #594d44; border-radius: .5rem; background: #272321; color: #e6ddd6; font: inherit; font-size: .71em; font-weight: 700; }
+.conversation-filters button.active { border-color: #ff8e55; background: #44291f; color: #ffab7b; }
+.conversation-item { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .65rem; border: 1px solid #69503f; border-radius: .65rem; background: #292421; color: white; text-align: left; }
+.conversation-avatar { display: grid; flex: 0 0 auto; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; background: #482d22; color: #ff9a67; font-weight: 800; }
+.conversation-info { display: grid; min-width: 0; gap: .1rem; }
+.conversation-info strong, .conversation-header strong { font-size: .9em; }
+.conversation-info small, .conversation-header small { color: #b4ada7; font-size: .73em; }
+.conversation-unread { width: .55rem; height: .55rem; margin-left: auto; border-radius: 50%; background: #ff854b; }
+.empty-conversations { padding: .6rem .2rem; color: #b4ada7; font-size: .8em; }
+.conversation { display: grid; min-width: 0; min-height: 37rem; grid-template-rows: auto minmax(12rem, 1fr) auto; }
+.conversation-header { display: flex; align-items: center; gap: .7rem; min-height: 4.5rem; padding: .7rem 1rem; border-bottom: 1px solid #3a3835; background: #1c1c1b; }
+.conversation-header > div { display: grid; gap: .08rem; }
+.resolve-button { margin-left: auto; min-height: 2.35rem; padding: .35rem .7rem; border: 1px solid #76513c; border-radius: .5rem; background: #30251f; color: #ffb083; font: inherit; font-size: .78em; font-weight: 700; }
+.chat-messages { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; min-width: 0; padding: 1rem; overflow-y: auto; }
+.chat-date { align-self: center; margin-bottom: .2rem; color: #a9a19a; font-size: .72em; }
+.chat-message { max-width: min(85%, 34rem); padding: .7rem .85rem; border: 1px solid #46403b; border-radius: .75rem .75rem .75rem .2rem; background: #272624; overflow-wrap: anywhere; }
+.chat-message.you { align-self: flex-end; border-color: #784b34; border-radius: .75rem .75rem .2rem .75rem; background: #3a281f; }
+.chat-message p { font-size: .87em; }
+.chat-message time { display: block; margin-top: .25rem; color: #b3a8a0; text-align: right; font-size: .68em; }
+.chat-hint { margin-top: auto; padding-top: 1rem; color: #b4ada7; font-size: .78em; }
+.chat-hint button { padding: 0; border: 0; background: none; color: #ffab7b; font: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.chat-compose { padding: .8rem 1rem .5rem; border-top: 1px solid #3a3835; }
+.chat-compose label { margin-bottom: .35rem; font-size: .78em; }
+.chat-disclaimer { margin: -.15rem 0 .45rem; color: #b4ada7; font-size: .7em; }
+.compose-row { display: flex; gap: .5rem; }
+.compose-row input { flex: 1; min-width: 0; min-height: 3rem; padding: .65rem .75rem; border: 1px solid #9a5c3c; border-radius: .55rem; background: #101010; color: white; font: inherit; font-size: .86em; }
+.compose-row input::placeholder { color: #aaa39d; }
+.send-button { display: grid; flex: 0 0 auto; width: 3rem; min-height: 3rem; place-items: center; border: 0; border-radius: .55rem; background: #ff854b; color: #1a100b; }
+.send-button:hover { background: #ffab7b; }
+.chat-notice { min-height: 1.2rem; padding-top: .3rem; color: #ffb083; font-size: .72em; }
+@media (max-width: 48rem) {
+  .tutorial-grid { grid-template-columns: 1fr; }
+  .tutorial-card { display: grid; grid-template-columns: minmax(8rem, .8fr) 1.2fr; }
+  .example-visual { min-height: 9rem; }
+  .tutorial-copy { align-self: center; }
+  .chat-layout { grid-template-columns: 1fr; }
+  .conversation-list { border-right: 0; border-bottom: 1px solid #3a3835; }
+  .conversation { min-height: 31rem; }
+}
+@media (max-width: 32rem) {
+  .top-inner { gap: .4rem; }
+  .brand { gap: .3rem; font-size: 1.2rem; }
+  .brand img { width: 38px; height: 38px; }
+  .top-actions { gap: .35rem; }
+  .mode-toggle { gap: .35rem; padding-inline: .5rem; font-size: .78em; }
+  .menu-toggle { min-height: 2.7rem; padding-inline: .6rem; }
+  .tutorial-card { grid-template-columns: 1fr; }
+  .example-visual { min-height: 8rem; }
+  .tutorial-footer { align-items: stretch; flex-direction: column; }
+  .tutorial-start { width: 100%; }
+  .chat-heading { align-items: flex-start; flex-direction: column; gap: 0; }
+  .example-badge { margin: 0 0 .5rem; }
+  .chat-layout { min-height: 0; }
+  .conversation { min-height: 32rem; }
+  .conversation-header { padding-inline: .7rem; }
+  .resolve-button { padding-inline: .5rem; font-size: .7em; }
+  .chat-messages { padding: .75rem; }
+  .chat-message { max-width: 94%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon i { transition: none; }
+}
