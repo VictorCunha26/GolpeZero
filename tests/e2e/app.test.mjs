@@ -94,6 +94,10 @@ test("tutorial inicial com exemplos leva à análise e o chat permite interaçõ
   await button(page, "Entendi, começar").click();
   await visible(page.getByRole("heading", { name: "Analisar", exact: true }));
   await button(page, "Menu").click();
+  assert.equal(await page.locator("footer details").count(), 0);
+  await page.getByText("Privacidade", { exact: true }).click();
+  await visible(page.getByText("Na análise real, enviamos o conteúdo", { exact: false }));
+  await page.getByText("Privacidade", { exact: true }).click();
   await button(page, "Chat com o Doutor").click();
   await visible(page.getByRole("heading", { name: "Chat com o Doutor" }));
   await audit(page);

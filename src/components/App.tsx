@@ -20,6 +20,8 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
   const [view, setView] = useState<"tutorial" | "analyze" | "chat">("tutorial");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [privacyRequested, setPrivacyRequested] = useState(false);
+  const privacyDetails = useRef<HTMLDetailsElement>(null);
   const [screen, setScreen] = useState(0);
   const [easy, setEasy] = useState(false);
   const [mode, setMode] = useState<Mode>("message");
@@ -73,6 +75,13 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   }, [screen]);
 
   useEffect(() => { if (busy) cancellation.current?.focus(); }, [busy]);
+
+  useEffect(() => {
+    if (!privacyRequested || !privacyDetails.current) return;
+    privacyDetails.current.open = true;
+    privacyDetails.current.querySelector("summary")?.focus();
+    setPrivacyRequested(false);
+  }, [privacyRequested]);
 
   function setTab(id: Mode) {
     setMode(id);
@@ -195,6 +204,10 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
             <button type="button" onClick={() => navigate("analyze")}><Icon name="search" size={18} /> Analisar</button>
             <button type="button" onClick={() => navigate("chat")}><Icon name="message" size={18} /> Chat com o Doutor</button>
             <button type="button" onClick={() => navigate("tutorial")}><Icon name="shield" size={18} /> Ver tutorial</button>
+            <details id="privacidade" className="privacy menu-privacy" ref={privacyDetails}>
+              <summary><Icon name="lock" size={18} /> Privacidade</summary>
+              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
+            </details>
           </nav>}
         </div>
       </div>
@@ -238,10 +251,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
               <button ref={analysisButton} aria-disabled={busy || offline} className="primary analyze-submit" type="submit"><Icon name="search" />{retry ? "Tentar novamente" : "Analisar possível golpe"}<Icon name="arrow" /></button>
               {busy && <button ref={cancellation} className="text-button center" type="button" onClick={cancel}>Cancelar análise</button>}
               <p className="privacy-note"><Icon name="lock" size={17} /> <span>Evite enviar senhas, códigos e dados bancários.</span></p>
-              {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <a href="#privacidade" onClick={() => {
-                const notice = document.getElementById("privacidade") as HTMLDetailsElement | null;
-                if (notice) { notice.open = true; notice.querySelector("summary")?.focus(); }
-              }}>Veja como seus dados são usados</a>.</p>}
+              {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <button type="button" onClick={() => { setMenuOpen(true); setPrivacyRequested(true); }}>Veja como seus dados são usados</button>.</p>}
             </form><div className="sr-only" role="status">{busy ? "Estamos analisando. Isso pode levar alguns segundos." : ""}</div>
             {demoMode && <details className="demo">
               <summary>Experimentar exemplos</summary>
@@ -257,14 +267,10 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       </div>
       </>}
     </main>
-    <footer className="wrap bottom">
-      <details id="privacidade" className="privacy">
-        <summary><Icon name="lock" size={18} /> Privacidade</summary>
-        <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
-      </details>
-      {install && <button className="secondary" type="button" onClick={async () => {
+    {install && <footer className="wrap bottom">
+      <button className="secondary" type="button" onClick={async () => {
         try { await install.prompt(); await install.userChoice; } finally { setInstall(null); }
-      }}>Instalar GolpeZero</button>}
-    </footer>
+      }}>Instalar GolpeZero</button>
+    </footer>}
   </div>;
 }
