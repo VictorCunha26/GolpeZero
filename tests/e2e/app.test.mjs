@@ -100,9 +100,14 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
 }));
 
 test("teclado, campos, URL inválida e validação e prévia de imagem", () => pageFor({}, async page => {
-  await openApp(page);
+  await page.goto(base);
+  await visible(page.getByRole("heading", { name: "Antes de clicar, confira." }));
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").textContent(), "Ir para o conteúdo");
+  await button(page, "Entendi, começar").click();
+  await visible(page.getByRole("heading", { name: "Recebeu uma mensagem suspeita?" }));
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").textContent(), "Mensagem");
   await button(page, "Analisar possível golpe").click();
   await visible(page.getByText("Digite ou cole uma mensagem primeiro."));
   await page.getByRole("tab", { name: "Mensagem" }).focus();
@@ -266,7 +271,7 @@ test("envia mensagem, URL como texto e print pelo formulário", () => pageFor({ 
     calls.push(request.postData());
     return route.fulfill({ json: { analysis: synthetic, demo: false } });
   });
-  await page.goto(base);
+  await openApp(page);
   await page.getByLabel("Cole ou digite a mensagem").fill("Mensagem sintética.");
   await button(page, "Analisar possível golpe").click();
   await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
@@ -288,3 +293,15 @@ test("envia mensagem, URL como texto e print pelo formulário", () => pageFor({ 
   assert.match(calls[2], /name="mode"\r\n\r\nimage/);
   assert.match(calls[2], /filename="print\.png"/);
 }));
+
+test("health público expõe somente status, dependências e versão", async () => {
+  const response = await fetch(base + "/api/health");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const health = await response.json();
+  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "version"]);
+  assert.equal(typeof health.database, "boolean");
+  assert.equal(health.ai, false);
+  assert.equal(health.status, "degraded");
+  assert.match(health.version, /^\d+\.\d+\.\d+$/);
+});
