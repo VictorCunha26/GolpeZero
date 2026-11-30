@@ -111,7 +111,9 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
   const examples = await page.getByRole("complementary", { name: "Exemplos de demonstração" }).boundingBox();
   assert.ok(form && examples && examples.x >= form.x + form.width);
   const viewport = page.viewportSize();
-  assert.ok(viewport && Math.abs(form.x - (viewport.width - examples.x - examples.width)) <= 2);
+  const history = await page.getByRole("complementary", { name: "Histórico de remetentes" }).boundingBox();
+  assert.ok(history && history.x + history.width <= form.x);
+  assert.ok(viewport && Math.abs(history.x - (viewport.width - examples.x - examples.width)) <= 2);
   const messageField = await page.getByLabel("Cole ou digite a mensagem").boundingBox();
   assert.ok(messageField && messageField.height >= 320);
   for (const [name, risk] of [["Pedido de Pix", "RISCO ALTO"], ["Aviso de bloqueio", "ATENÇÃO"], ["Prêmio com taxa", "RISCO ALTO"], ["Lembrete comum", "RISCO BAIXO"]]) {
@@ -356,51 +358,11 @@ test("health público expõe somente status, dependências e versão", async () 
   assert.match(health.version, /^\d+\.\d+\.\d+$/);
 });
 
-test("histórico local reconhece telefone recorrente e permite remover o registro", () => pageFor({}, async page => {
-  await openApp(page);
-  const field = page.getByLabel("Telefone, e-mail ou domínio do remetente");
-  await page.getByText("Verificar remetente", { exact: true }).click();
-  await field.fill("(11) 91234-5678");
-  await button(page, "Registrar suspeita").click();
-  await visible(page.getByText(/Remetente marcado como suspeito/));
-  const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
-  assert.ok(stored && !stored.includes("11912345678") && !stored.includes("91234-5678"));
-  await page.reload();
-  await page.getByText("Verificar remetente", { exact: true }).click();
-  await field.fill("+55 11 91234-5678");
-  await visible(page.getByText(/Este remetente já aparece no seu histórico/));
-  await button(page, "Registrar suspeita").click();
-  await visible(page.getByText(/2 registros neste navegador/));
-  await button(page, "Menu").click();
-  await button(page, "Histórico de remetentes").click();
-  await visible(page.getByText("Telefone final 5678", { exact: true }));
-  await visible(page.getByText(/2 registros ·/));
-  await button(page, "Remover Telefone final 5678").click();
-  await visible(page.getByText("Nenhum remetente registrado.", { exact: true }));
-}));
-
-test("análise de atenção associa remetente local sem enviar o e-mail à API", () => pageFor({ serviceWorkers: "block" }, async page => {
-  await page.route("**/api/analyze", route => {
-    assert.ok(!route.request().postData().includes("origem@example.invalid"));
-    return route.fulfill({ json: { analysis: synthetic, demo: false } });
-  });
-  await openApp(page);
-  await page.getByLabel("Cole ou digite a mensagem").fill("Confira o aviso.");
-  await page.getByText("Verificar remetente", { exact: true }).click();
-  await page.getByLabel("Telefone, e-mail ou domínio do remetente").fill("origem@example.invalid");
-  await button(page, "Analisar possível golpe").click();
-  await visible(page.getByRole("heading", { name: "Resultado", exact: true }));
-  await button(page, "Menu").click();
-  await button(page, "Histórico de remetentes").click();
-  await visible(page.getByText("E-mail o•••@e•••", { exact: true }));
-  const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
-  assert.ok(stored && !stored.includes("origem@example.invalid"));
-}));
-
 test("histórico colado registra remetentes automaticamente sem recontar mensagens", () => pageFor({ serviceWorkers: "block" }, async page => {
   await page.route("**/api/analyze", route => route.fulfill({ status: 503, json: { error: "Análise real indisponível." } }));
   await openApp(page);
   const field = page.getByLabel("Cole ou digite a mensagem");
+  assert.equal(await page.getByText("Verificar remetente", { exact: true }).count(), 0);
   await field.fill([
     "29/11/2026 15:30 - +55 11 91234-5678: Faz um Pix pra mim?",
     "29/11/2026 15:31 - Eu: Vou confirmar por telefone.",
@@ -410,10 +372,12 @@ test("histórico colado registra remetentes automaticamente sem recontar mensage
   await visible(page.getByText(/Um remetente suspeito apareceu mais de uma vez/));
   await button(page, "Tentar novamente").click();
   await visible(page.getByText("Análise real indisponível.", { exact: true }));
-  await button(page, "Menu").click();
-  await button(page, "Histórico de remetentes").click();
+  await visible(page.getByRole("complementary", { name: "Histórico de remetentes" }).getByText("2 registros", { exact: true }));
+  await button(page, "Ver histórico").click();
   await visible(page.getByText(/2 registros ·/));
   assert.equal(await page.locator(".history-entry").count(), 1);
   const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
   assert.ok(stored && !stored.includes("Pix pra mim") && !stored.includes("91234-5678"));
+  await button(page, "Remover Telefone final 5678").click();
+  await visible(page.getByText("Nenhum remetente registrado.", { exact: true }));
 }));

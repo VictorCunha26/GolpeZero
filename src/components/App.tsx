@@ -7,8 +7,8 @@ import { demos } from "../lib/demo";
 import Icon from "./Icon";
 import Upload from "./Upload";
 import Tutorial from "./Tutorial";
-import { SenderField, SenderHistory } from "./SenderHistory";
-import { recordSender, normalizeSender } from "../lib/sender-history";
+import { RecentSenders, SenderHistory } from "./SenderHistory";
+import { recordSender } from "../lib/sender-history";
 import { suspiciousSenders } from "../lib/sender-conversation";
 import { NextSteps, RiskResult } from "./Result";
 
@@ -128,7 +128,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     if (next === "analyze") setScreen(0);
   }
 
-  async function submit(demo?: string, sender?: string) {
+  async function submit(demo?: string) {
     if (request.current) return;
     setError("");
     setRetry(null);
@@ -147,12 +147,10 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     const timeout = AbortSignal.timeout(32_000);
     setBusy(true);
     try {
-      let matched = false;
       let detected = 0;
       let repeated = 0;
       if (!demo && mode === "message" && typeof value === "string") {
         const candidates = suspiciousSenders(value);
-        matched = candidates.some(item => sender && normalizeSender(item.sender)?.value === normalizeSender(sender)?.value);
         for (const item of candidates) {
           if (controller.signal.aborted) return;
           const entry = await recordSender(item.sender, item.date + "\n" + item.body.trim().replace(/\s+/g, " ")).catch(() => undefined);
@@ -176,7 +174,6 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       }
       const parsed = responseSchema.safeParse(payload);
       if (!parsed.success || parsed.data.demo !== Boolean(demo)) throw new Error("Não recebemos uma resposta completa. Tente novamente.");
-      if (!demo && sender && !matched && parsed.data.analysis.risk !== "baixo") await recordSender(sender).catch(() => {});
       if (controller.signal.aborted) return;
       setResult(parsed.data);
       setMessage(""); setLink(""); setFile(null);
@@ -199,8 +196,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
 
   function handleForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const sender = new FormData(event.currentTarget).get("sender");
-    void submit(retry?.demo, typeof sender === "string" ? sender : undefined);
+    void submit(retry?.demo);
   }
 
   function cancel() {
@@ -284,7 +280,6 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                   </> : <Upload file={file} onFile={setFile} report={text => { setError(text); setRetry(null); }} />)}
                 </div>)}
                 {((mode === "message" && message) || (mode === "link" && link)) && <button type="button" className="text-button clear" onClick={clear}>Limpar {mode === "message" ? "mensagem" : "link"}</button>}
-                <SenderField />
               </fieldset>
               <div className="feedback" role="alert">{error}</div>
               <div>{busy && <p className="loading">Estamos analisando. Isso pode levar alguns segundos.</p>}</div>
@@ -296,6 +291,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {screen === 1 && result && <RiskResult data={result.analysis} demo={result.demo} easy={easy} guide={() => { setIndex(0); setScreen(2); }} restart={restart} />}
           {screen === 2 && result && <NextSteps data={result.analysis} demo={result.demo} easy={easy} index={index} setIndex={setIndex} back={() => setScreen(1)} restart={restart} />}
         </div>
+        {screen === 0 && <RecentSenders open={() => navigate("history")} />}
         {screen === 0 && demoMode && <aside className="card examples-panel" aria-label="Exemplos de demonstração">
           <details className="demo" open>
             <summary>Experimentar exemplos</summary>

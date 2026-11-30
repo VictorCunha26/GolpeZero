@@ -1,5 +1,6 @@
 export type SenderEntry = { id: string; label: string; count: number; lastSeen: number; seen?: string[] };
 
+export const senderHistoryChange = "golpezero-sender-history-change";
 const historyKey = "golpezero-senders-v1";
 const secretKey = "golpezero-senders-secret-v1";
 
@@ -44,13 +45,6 @@ export function senderEntries(): SenderEntry[] {
   } catch { return []; }
 }
 
-export async function findSender(raw: string) {
-  const sender = normalizeSender(raw);
-  if (!sender || !senderEntries().length) return undefined;
-  const id = await senderId(sender.value);
-  return senderEntries().find(entry => entry.id === id);
-}
-
 export async function recordSender(raw: string, messageKey?: string) {
   const sender = normalizeSender(raw);
   if (!sender) return undefined;
@@ -64,9 +58,11 @@ export async function recordSender(raw: string, messageKey?: string) {
   const seen = fingerprint ? [fingerprint, ...(current?.seen ?? [])].slice(0, 100) : current?.seen;
   const entry = { id, label: sender.label, count, lastSeen: Date.now(), seen };
   localStorage.setItem(historyKey, JSON.stringify([entry, ...senderEntries().filter(item => item.id !== id)].slice(0, 100)));
+  window.dispatchEvent(new Event(senderHistoryChange));
   return entry;
 }
 
 export function forgetSender(id: string) {
   localStorage.setItem(historyKey, JSON.stringify(senderEntries().filter(item => item.id !== id)));
+  window.dispatchEvent(new Event(senderHistoryChange));
 }
