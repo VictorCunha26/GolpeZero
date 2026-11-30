@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import Speech from "./Speech";
 
 const steps = [
   {
@@ -30,7 +31,7 @@ const steps = [
   },
 ] as const;
 
-export default function Tutorial({ onStart }: { onStart: () => void }) {
+export default function Tutorial({ assistive, onStart }: { assistive: boolean; onStart: () => void }) {
   const [index, setIndex] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(0);
@@ -62,6 +63,7 @@ export default function Tutorial({ onStart }: { onStart: () => void }) {
       </div>
       <div className="tutorial-copy"><p><strong>O que fazer</strong> {step.action}</p></div>
     </article>
+    {assistive && <Speech key={index} label="Ouvir este passo" text={`Passo ${index + 1} de ${steps.length}. ${step.title}. ${step.description} ${step.label}. ${step.before}${step.highlight}${step.after} O que fazer. ${step.action}`} />}
     <div className="tutorial-footer">
       {index > 0 && <button className="secondary" type="button" onClick={() => setIndex(index - 1)}>Voltar</button>}
       <button className="primary tutorial-start" type="button" onClick={() => last ? onStart() : setIndex(index + 1)}>

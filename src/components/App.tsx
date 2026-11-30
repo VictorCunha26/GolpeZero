@@ -7,7 +7,6 @@ import { demos } from "../lib/demo";
 import Icon from "./Icon";
 import Upload from "./Upload";
 import Tutorial from "./Tutorial";
-import Chat from "./Chat";
 import { NextSteps, RiskResult } from "./Result";
 
 const modes = [
@@ -18,7 +17,7 @@ type Result = ReturnType<typeof responseSchema.parse>;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
-  const [view, setView] = useState<"tutorial" | "analyze" | "chat">("tutorial");
+  const [view, setView] = useState<"tutorial" | "analyze">("tutorial");
   const [menuOpen, setMenuOpen] = useState(false);
   const [privacyRequested, setPrivacyRequested] = useState(false);
   const privacyDetails = useRef<HTMLDetailsElement>(null);
@@ -119,7 +118,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     setView("analyze");
   }
 
-  function navigate(next: "tutorial" | "analyze" | "chat") {
+  function navigate(next: "tutorial" | "analyze") {
     setView(next);
     setMenuOpen(false);
     if (next === "analyze") setScreen(0);
@@ -194,26 +193,25 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {view !== "tutorial" && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
             <span>Menu</span><span aria-hidden="true" className={menuOpen ? "menu-icon open" : "menu-icon"}><i /><i /><i /></span>
           </button>}
-          {view === "analyze" && <button className="mode-toggle" type="button" aria-label="Modo Fácil" aria-pressed={easy} onClick={() => {
+          <button className="mode-toggle" type="button" aria-label="Modo Assistivo" aria-pressed={easy} onClick={() => {
             const next = !easy;
             setEasy(next);
             setIndex(0);
             try { sessionStorage.setItem("golpezero-easy", String(next)); } catch {}
-          }}><span aria-hidden="true" className="aa">Aa</span><span>Modo Fácil</span><span aria-hidden="true" className="switch" /></button>}
+          }}><span aria-hidden="true" className="aa">Aa</span><span>Modo Assistivo</span><span aria-hidden="true" className="switch" /></button>
           {menuOpen && <nav className="site-menu" id="site-menu" aria-label="Navegação principal">
             <button type="button" onClick={() => navigate("analyze")}><Icon name="search" size={18} /> Analisar</button>
-            <button type="button" onClick={() => navigate("chat")}><Icon name="message" size={18} /> Chat com o Doutor</button>
             <button type="button" onClick={() => navigate("tutorial")}><Icon name="shield" size={18} /> Ver tutorial</button>
             <details id="privacidade" className="privacy menu-privacy" ref={privacyDetails}>
               <summary><Icon name="lock" size={18} /> Privacidade</summary>
-              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
+              <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
             </details>
           </nav>}
         </div>
       </div>
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
-      {view === "tutorial" ? <Tutorial onStart={startApp} /> : view === "chat" ? <Chat onAnalyze={() => navigate("analyze")} /> : <>
+      {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : <>
       {screen !== 0 && <nav aria-label="Etapas da análise">
         <ol className="progress">
           {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>

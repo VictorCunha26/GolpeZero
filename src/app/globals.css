@@ -13,7 +13,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--white); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .site { min-height: 100svh; font-size: 1.125rem; line-height: 1.55; }
-.site.easy { font-size: 1.4rem; }
+.site.easy { font-size: 1.4rem; --field-border: #a4afc9; --muted: #e0e7f7; }
 .wrap { width: min(100% - 2rem, 71rem); margin-inline: auto; }
 .top { border-bottom: 1px solid var(--border); background: #09122e; }
 .top-inner { min-height: 5rem; flex-wrap: wrap; padding-block: .65rem; }
@@ -82,12 +82,6 @@ svg { flex-shrink: 0; }
 .upload .actions { margin-block: .5rem; }
 .upload p, .result-card p, .signals, .step-list { overflow-wrap: anywhere; }
 
-
-
-
-
-
-
 .divider { border-top: 1px solid var(--border); margin-block: 1.15rem; }
 .demo { margin-top: 1rem; padding: .15rem 1rem; }
 summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight: 650; }
@@ -116,9 +110,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
   .main { padding-top: 1.65rem; }
   .progress { margin-bottom: 2.15rem; }
 
-
-
-
 }
 @media (max-width: 32rem) {
   .progress li { flex-direction: column; align-items: start; }
@@ -146,16 +137,13 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .site-menu button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .7rem; border: 0; border-radius: .5rem; background: transparent; color: var(--white); text-align: left; font: inherit; font-size: .9em; }
 .site-menu button:hover { background: #263453; }
 
-
-
-
 .site.tutorial-view { display: flex; flex-direction: column; }
 .tutorial-view .main { display: flex; flex: 1; padding-block: clamp(.85rem, 3vh, 2rem); }
 .tutorial-view .bottom { display: none; }
 .tutorial { width: min(100%, 46rem); margin-inline: auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(.85rem, 2.5vh, 1.6rem); }
 .tutorial-heading { max-width: 45rem; margin-inline: auto; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .7rem; color: var(--lime); font-size: .86em; font-weight: 750; letter-spacing: .035em; }
-.tutorial-heading h1, .chat-heading h1 { margin-bottom: .65rem; }
+.tutorial-heading h1 { margin-bottom: .65rem; }
 .tutorial-heading .intro { margin: 0 auto; }
 
 .tutorial-card { overflow: hidden; }
@@ -174,64 +162,15 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .example-visual.image .example-message { max-width: 26rem; border: 1px solid #a2b9aa; border-bottom-left-radius: .18rem; background: #edf8ee; }
 .tutorial-copy { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; }
 
-
 .tutorial-copy p { color: var(--muted); line-height: 1.5; }
 .tutorial-copy strong { display: block; color: var(--white); }
 .tutorial-footer { display: flex; align-items: stretch; gap: .65rem; }
 
-
 .tutorial-start { flex: 1; justify-content: space-between; margin: 0; }
-.chat-page { width: min(100%, 71rem); margin: 0 auto; }
-.chat-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.chat-heading .eyebrow { margin-bottom: .3rem; }
-.chat-heading h1 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.5rem); }
-.example-badge { display: inline-flex; margin-bottom: .6rem; padding: .3rem .6rem; border: 1px solid #b86a43; border-radius: 2rem; color: #ffb083; font-size: .75em; font-weight: 700; white-space: nowrap; }
-.chat-layout { display: grid; min-height: 37rem; grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); overflow: hidden; background: #111314; border-color: #3a3835; }
-.conversation-list { padding: 1.1rem; border-right: 1px solid #3a3835; background: #191a1b; }
-.conversation-list h2 { margin: 0 0 .8rem; font-size: 1.1em; }
-.conversation-search { display: flex; align-items: center; gap: .5rem; min-height: 2.9rem; padding: 0 .65rem; border: 1px solid #514941; border-radius: .6rem; background: #0e0e0e; color: #c9c4bf; }
-.conversation-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: white; font: inherit; font-size: .8em; }
-.conversation-search input::placeholder { color: #aaa39d; }
-.conversation-search:focus-within { outline: 3px solid #ffab7b; outline-offset: 2px; }
-.conversation-filters { display: flex; flex-wrap: wrap; gap: .35rem; padding-block: .75rem; }
-.conversation-filters button { min-height: 2rem; padding: .3rem .5rem; border: 1px solid #594d44; border-radius: .5rem; background: #272321; color: #e6ddd6; font: inherit; font-size: .71em; font-weight: 700; }
-.conversation-filters button.active { border-color: #ff8e55; background: #44291f; color: #ffab7b; }
-.conversation-item { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .65rem; border: 1px solid #69503f; border-radius: .65rem; background: #292421; color: white; text-align: left; }
-.conversation-avatar { display: grid; flex: 0 0 auto; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; background: #482d22; color: #ff9a67; font-weight: 800; }
-.conversation-info { display: grid; min-width: 0; gap: .1rem; }
-.conversation-info strong, .conversation-header strong { font-size: .9em; }
-.conversation-info small, .conversation-header small { color: #b4ada7; font-size: .73em; }
-.conversation-unread { width: .55rem; height: .55rem; margin-left: auto; border-radius: 50%; background: #ff854b; }
-.empty-conversations { padding: .6rem .2rem; color: #b4ada7; font-size: .8em; }
-.conversation { display: grid; min-width: 0; min-height: 37rem; grid-template-rows: auto minmax(12rem, 1fr) auto; }
-.conversation-header { display: flex; align-items: center; gap: .7rem; min-height: 4.5rem; padding: .7rem 1rem; border-bottom: 1px solid #3a3835; background: #1c1c1b; }
-.conversation-header > div { display: grid; gap: .08rem; }
-.resolve-button { margin-left: auto; min-height: 2.35rem; padding: .35rem .7rem; border: 1px solid #76513c; border-radius: .5rem; background: #30251f; color: #ffb083; font: inherit; font-size: .78em; font-weight: 700; }
-.chat-messages { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; min-width: 0; padding: 1rem; overflow-y: auto; }
-.chat-date { align-self: center; margin-bottom: .2rem; color: #a9a19a; font-size: .72em; }
-.chat-message { max-width: min(85%, 34rem); padding: .7rem .85rem; border: 1px solid #46403b; border-radius: .75rem .75rem .75rem .2rem; background: #272624; overflow-wrap: anywhere; }
-.chat-message.you { align-self: flex-end; border-color: #784b34; border-radius: .75rem .75rem .2rem .75rem; background: #3a281f; }
-.chat-message p { font-size: .87em; }
-.chat-message time { display: block; margin-top: .25rem; color: #b3a8a0; text-align: right; font-size: .68em; }
-.chat-hint { margin-top: auto; padding-top: 1rem; color: #b4ada7; font-size: .78em; }
-.chat-hint button { padding: 0; border: 0; background: none; color: #ffab7b; font: inherit; text-decoration: underline; text-underline-offset: .15em; }
-.chat-compose { padding: .8rem 1rem .5rem; border-top: 1px solid #3a3835; }
-.chat-compose label { margin-bottom: .35rem; font-size: .78em; }
-.chat-disclaimer { margin: -.15rem 0 .45rem; color: #b4ada7; font-size: .7em; }
-.compose-row { display: flex; gap: .5rem; }
-.compose-row input { flex: 1; min-width: 0; min-height: 3rem; padding: .65rem .75rem; border: 1px solid #9a5c3c; border-radius: .55rem; background: #101010; color: white; font: inherit; font-size: .86em; }
-.compose-row input::placeholder { color: #aaa39d; }
-.send-button { display: grid; flex: 0 0 auto; width: 3rem; min-height: 3rem; place-items: center; border: 0; border-radius: .55rem; background: #ff854b; color: #1a100b; }
-.send-button:hover { background: #ffab7b; }
-.chat-notice { min-height: 1.2rem; padding-top: .3rem; color: #ffb083; font-size: .72em; }
 @media (max-width: 48rem) {
-
 
   .example-visual { min-height: 9rem; }
 
-  .chat-layout { grid-template-columns: 1fr; }
-  .conversation-list { border-right: 0; border-bottom: 1px solid #3a3835; }
-  .conversation { min-height: 31rem; }
 }
 @media (max-width: 32rem) {
   .top-inner { gap: .4rem; }
@@ -243,15 +182,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 
   .example-visual { min-height: 8rem; }
 
-
-  .chat-heading { align-items: flex-start; flex-direction: column; gap: 0; }
-  .example-badge { margin: 0 0 .5rem; }
-  .chat-layout { min-height: 0; }
-  .conversation { min-height: 32rem; }
-  .conversation-header { padding-inline: .7rem; }
-  .resolve-button { padding-inline: .5rem; font-size: .7em; }
-  .chat-messages { padding: .75rem; }
-  .chat-message { max-width: 94%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-icon i { transition: none; }
@@ -279,3 +209,17 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
   .top-actions { position: static; }
   .site-menu { top: 100%; max-height: 70svh; overflow-y: auto; }
 }
+
+.easy .mode-toggle, .easy .menu-toggle, .easy .tabs button,
+.easy .primary, .easy .secondary, .easy .text-button, .easy .site-menu button {
+  min-height: 3.5rem;
+}
+.easy :focus-visible { outline-width: 4px; }
+.easy .example-window-top { display: none; }
+.easy .tutorial .speech { margin: 0; }
+.easy .analysis-panel h1 { font-size: 1.35em; }
+@media (max-width: 32rem) {
+  .easy .tutorial-footer { flex-wrap: wrap; }
+  .easy .tutorial-footer .tutorial-start { min-width: min(100%, 12rem); }
+}
+.easy .top-actions { max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }

@@ -68,9 +68,12 @@ async function demo(page, name) {
   await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
 }
 
-test("tutorial inicial com exemplos leva à análise e o chat permite interações", () => pageFor({}, async page => {
+test("tutorial com exemplos leva à análise e privacidade fica no menu", () => pageFor({}, async page => {
   await page.goto(base);
   await visible(page.getByRole("heading", { name: "Desconfie da urgência" }));
+  assert.equal(await button(page, "Ouvir este passo").count(), 0);
+  await button(page, "Modo Assistivo").click();
+  await visible(button(page, "Ouvir este passo"));
   assert.equal(await page.locator(".tutorial-card").count(), 1);
   await visible(page.getByText("Exemplo de mensagem", { exact: true }));
   assert.equal(await page.locator(".example-message mark").textContent(), "bloqueada hoje");
@@ -93,22 +96,13 @@ test("tutorial inicial com exemplos leva à análise e o chat permite interaçõ
   await button(page, "Próximo passo").click();
   await button(page, "Entendi, começar").click();
   await visible(page.getByRole("heading", { name: "Analisar", exact: true }));
+  assert.equal(await button(page, "Modo Assistivo").getAttribute("aria-pressed"), "true");
   await button(page, "Menu").click();
   assert.equal(await page.locator("footer details").count(), 0);
   await page.getByText("Privacidade", { exact: true }).click();
   await visible(page.getByText("Na análise real, enviamos o conteúdo", { exact: false }));
   await page.getByText("Privacidade", { exact: true }).click();
-  await button(page, "Chat com o Doutor").click();
-  await visible(page.getByRole("heading", { name: "Chat com o Doutor" }));
-  await audit(page);
-  await button(page, "Resolver").click();
-  await button(page, "Resolvidas").click();
-  await visible(page.getByText("Conversa resolvida"));
-  await page.getByLabel("Mensagem", { exact: true }).fill("Preciso de ajuda.");
-  await button(page, "Enviar mensagem").click();
-  await visible(page.getByText("Preciso de ajuda."));
-  await visible(page.getByText("Esta conversa é um exemplo. Para analisar uma mensagem ou link, use a ferramenta de análise."));
-  await visible(page.getByText("Chat ilustrativo: mensagens não são enviadas a um atendente nem ficam salvas."));
+  assert.equal(await button(page, "Chat com o Doutor").count(), 0);
 }));
 
 test("quatro demonstrações, três riscos, foco, orientação e reinício", () => pageFor({}, async page => {
@@ -160,9 +154,9 @@ test("teclado, campos, URL inválida e validação e prévia de imagem", () => p
   await visible(button(page, "Enviar imagem"));
 }));
 
-test("toque, 320 px, modo fácil persistente e auditoria axe nas três telas", () => pageFor({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: "reduce" }, async page => {
+test("toque, 320 px, modo assistivo persistente e auditoria axe nas três telas", () => pageFor({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: "reduce" }, async page => {
   await openApp(page);
-  await button(page, "Modo Fácil").tap();
+  await button(page, "Modo Assistivo").tap();
   const overflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const audit = async () => {
     if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({ path: axe });
@@ -186,7 +180,7 @@ test("toque, 320 px, modo fácil persistente e auditoria axe nas três telas", (
   assert.equal(await page.locator(".step-list li").getAttribute("value"), "2");
   await audit();
   await page.reload();
-  assert.equal(await button(page, "Modo Fácil").getAttribute("aria-pressed"), "true");
+  assert.equal(await button(page, "Modo Assistivo").getAttribute("aria-pressed"), "true");
   await overflow();
 }));
 
@@ -286,7 +280,7 @@ test("endpoint real valida entradas e não inventa resultado sem chave", async (
 test("refluxo com ampliação de 200% e nomes na árvore de acessibilidade", () => pageFor({ viewport: { width: 640, height: 900 } }, async page => {
   await openApp(page);
   await page.evaluate(() => { document.documentElement.style.zoom = "200%"; });
-  await button(page, "Modo Fácil").click();
+  await button(page, "Modo Assistivo").click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
   assert.equal(await page.getByRole("tab", { name: "Mensagem" }).getAttribute("aria-selected"), "true");
   const tree = await page.locator("main").ariaSnapshot();

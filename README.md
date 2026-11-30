@@ -1,6 +1,6 @@
 # GolpeZero
 
-Assistente em português brasileiro para entender sinais de risco em mensagens, links e capturas de tela. Na primeira visita, um tutorial ilustrado explica como usar a análise. A área principal oferece análise, resultado e orientações, além de um exemplo interativo de chat. Cada resultado explica os sinais observados e indica ações que a pessoa pode tomar. O resultado sempre informa que a análise não confirma com certeza se o conteúdo é golpe.
+Assistente em português brasileiro para entender sinais de risco em mensagens, links e capturas de tela. Na primeira visita, um tutorial ilustrado explica como usar a análise. A área principal oferece análise, resultado e orientações. Cada resultado explica os sinais observados e indica ações que a pessoa pode tomar. O resultado sempre informa que a análise não confirma com certeza se o conteúdo é golpe.
 
 ## Rodar localmente
 
@@ -35,9 +35,7 @@ Sem chave, abra **Experimentar exemplos**. Os quatro exemplos têm respostas pro
 
 Com a chave configurada, os textos estão em `src/lib/demo.ts`. Use `tests/fixtures/print.png` para o caso sintético de imagem e `https://exemplo.invalid/regularizar` como endereço reservado para teste. Avaliações do provedor podem variar. Verifique se a explicação se apoia no conteúdo e as orientações fazem sentido para o caso.
 
-O chat incluído no menu é uma conversa de exemplo: as mensagens ficam apenas na memória da página e não são enviadas a um atendente. Para avaliar uma mensagem ou um link real, use **Analisar**.
-
-Para o pitch, apresente o problema de decidir sob pressão. Abra o exemplo de Pix, mostre por que o resultado apareceu e navegue até a orientação. Ative o Modo Fácil e avance um passo por vez. Encerre com a frase do PDF: “O GolpeZero não decide por você. Ele traduz sinais de risco em uma orientação simples para que qualquer pessoa consiga agir com mais segurança.”
+Para o pitch, apresente o problema de decidir sob pressão. Abra o exemplo de Pix, mostre por que o resultado apareceu e navegue até a orientação. Ative o Modo Assistivo e avance um passo por vez. Encerre com a frase do PDF: “O GolpeZero não decide por você. Ele traduz sinais de risco em uma orientação simples para que qualquer pessoa consiga agir com mais segurança.”
 
 ## Testes
 
@@ -50,7 +48,7 @@ npm run test:e2e
 
 O teste de navegador inicia o build de produção na porta 3077. No Windows, usa o Edge quando disponível. Em outros sistemas, instale Chromium com `npx playwright install chromium`. Use `TEST_BROWSER_EXECUTABLE` para escolher um caminho explícito. `TEST_BASE_URL` aponta a suíte para outro ambiente em modo demonstração. Execute a suíte em uma instância recém-iniciada por causa do limite de solicitações.
 
-Os testes usam respostas sintéticas na simulação do provedor, fixtures reais de demonstração e o endpoint local para testar validação. Há verificações automatizadas do axe nas telas de tutorial, análise, resultado, orientações e chat. A síntese de voz depende do navegador, do sistema e das vozes disponíveis. Faça uma rodada manual com leitor de tela e um teste com uma pessoa que esteja usando o app pela primeira vez antes de considerar a avaliação de acessibilidade concluída.
+Os testes usam respostas sintéticas na simulação do provedor, fixtures reais de demonstração e o endpoint local para testar validação. Há verificações automatizadas do axe nas telas de tutorial, análise, resultado e orientações. A síntese de voz depende do navegador, do sistema e das vozes disponíveis. Faça uma rodada manual com leitor de tela e um teste com uma pessoa que esteja usando o app pela primeira vez antes de considerar a avaliação de acessibilidade concluída.
 
 ## Publicar na Vercel
 
@@ -60,16 +58,16 @@ O limite é de 12 requisições por minuto por origem estimada e por instância.
 
 ## Privacidade
 
-As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Fácil fica no armazenamento da sessão. As mensagens do chat de exemplo não são persistidas. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
+As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Assistivo fica no armazenamento da sessão. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
 
 [Controles e retenção de dados da API da OpenAI](https://developers.openai.com/api/docs/guides/your-data)
 
 ## Resultados verificados em 26 de novembro de 2026
 
 - Build de produção e verificação TypeScript aprovados.
-- 7 testes unitários e 10 testes de navegador. Incluem o tutorial inicial, interação com o chat de exemplo, os quatro exemplos de análise, envio pelos três formatos, validação, falhas e cancelamento, teclado, toque a 320 px, ampliação simulada de 200%, auditoria automatizada axe nas telas, áudio simulado, manifesto e navegação offline.
+- 7 testes unitários e 10 testes de navegador. Incluem o tutorial inicial, os quatro exemplos de análise, envio pelos três formatos, validação, falhas e cancelamento, teclado, toque a 320 px, ampliação simulada de 200%, auditoria automatizada axe nas telas, áudio simulado, manifesto e navegação offline.
 - Verificação com chave fictícia confirmou sua ausência no HTML e em 11 arquivos públicos de build.
-- A publicação HTTPS em [golpezero.vercel.app](https://golpezero.vercel.app) está ativa em modo demonstração. O teste público em viewport móvel percorreu o exemplo de Pix, conferiu a resposta da API, os passos do Modo Fácil, o manifesto e o registro do service worker.
+- A publicação HTTPS em [golpezero.vercel.app](https://golpezero.vercel.app) está ativa em modo demonstração. O teste público em viewport móvel percorreu o exemplo de Pix, conferiu a resposta da API, os passos do Modo Assistivo, o manifesto e o registro do service worker.
 - A integração multimodal foi testada com respostas simuladas. A verificação com a OpenAI depende de uma chave válida. Leitor de tela real, áudio no dispositivo, instalação em telefone físico e sessão com uma pessoa de primeira viagem ainda precisam de validação manual.
 
 ## Visão original
