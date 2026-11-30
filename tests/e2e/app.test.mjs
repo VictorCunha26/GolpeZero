@@ -249,7 +249,11 @@ test("manifesto, instalação e navegação offline sem resultado salvo", () => 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await page.evaluate(() => window.offerInstall());
-  await button(page, "Instalar GolpeZero").click();
+  assert.equal(await button(page, "Instalar GolpeZero").count(), 0);
+  await button(page, "Menu").click();
+  await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("button", { name: "Instalar GolpeZero", exact: true }).click();
+  assert.equal(await button(page, "Menu").getAttribute("aria-expanded"), "false");
+  assert.equal(await page.locator(":focus").textContent(), "Menu");
   assert.equal(await page.evaluate(() => window.didPrompt), true);
   const manifest = await (await context.request.get(base + "/manifest.webmanifest")).json();
   assert.equal(manifest.display, "standalone");

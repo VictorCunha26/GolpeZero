@@ -19,6 +19,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
   const [view, setView] = useState<"tutorial" | "analyze">("tutorial");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const [privacyRequested, setPrivacyRequested] = useState(false);
   const privacyDetails = useRef<HTMLDetailsElement>(null);
   const [screen, setScreen] = useState(0);
@@ -190,7 +191,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       <div className="wrap flex items-center justify-between gap-3 top-inner">
         <button className="brand brand-button" type="button" onClick={startApp} aria-label="GolpeZero, ir para análise"><img src="/brand/shield.png" width="44" height="44" alt="" /><span>Golpe<span>Zero</span></span></button>
         <div className="top-actions">
-          {view !== "tutorial" && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
+          {view !== "tutorial" && <button ref={menuToggle} className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
             <span>Menu</span><span aria-hidden="true" className={menuOpen ? "menu-icon open" : "menu-icon"}><i /><i /><i /></span>
           </button>}
           <button className="mode-toggle" type="button" aria-label="Modo Assistivo" aria-pressed={easy} onClick={() => {
@@ -202,6 +203,16 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {menuOpen && <nav className="site-menu" id="site-menu" aria-label="Navegação principal">
             <button type="button" onClick={() => navigate("analyze")}><Icon name="search" size={18} /> Analisar</button>
             <button type="button" onClick={() => navigate("tutorial")}><Icon name="shield" size={18} /> Ver tutorial</button>
+            {install && <button type="button" onClick={async () => {
+              try {
+                await install.prompt();
+                await install.userChoice;
+              } finally {
+                setInstall(null);
+                setMenuOpen(false);
+                menuToggle.current?.focus();
+              }
+            }}><Icon name="upload" size={18} /> Instalar GolpeZero</button>}
             <details id="privacidade" className="privacy menu-privacy" ref={privacyDetails}>
               <summary><Icon name="lock" size={18} /> Privacidade</summary>
               <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
@@ -276,10 +287,5 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       </div>
       </>}
     </main>
-    {install && <footer className="wrap bottom">
-      <button className="secondary" type="button" onClick={async () => {
-        try { await install.prompt(); await install.userChoice; } finally { setInstall(null); }
-      }}>Instalar GolpeZero</button>
-    </footer>}
   </div>;
 }

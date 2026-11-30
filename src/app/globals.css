@@ -99,7 +99,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .step-list { list-style: none; padding: 0; margin: .65rem 0; display: grid; gap: .6rem; }
 .step-list li { display: flex; align-items: center; gap: .75rem; background: #192442; border: 1px solid var(--border); padding: .85rem; border-radius: .75rem; }
 .step-list span { display: grid; place-items: center; flex: 0 0 auto; min-width: 2.1rem; min-height: 2.1rem; border-radius: 50%; background: var(--lime); color: var(--bg); font-weight: 800; }
-.bottom { border-top: 1px solid var(--border); padding: .55rem 0 1.4rem; display: flex; align-items: start; justify-content: flex-end; flex-wrap: wrap; gap: 1rem; }
 .privacy { max-width: 46rem; color: var(--muted); font-size: .92em; }
 .privacy summary svg { display: inline-block; vertical-align: -.2em; margin-inline: .2rem; }
 @media (min-width: 55rem) {
@@ -135,7 +134,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 
 .site.tutorial-view { display: flex; flex-direction: column; }
 .tutorial-view .main { display: flex; flex: 1; padding-block: clamp(.85rem, 3vh, 2rem); }
-.tutorial-view .bottom { display: none; }
 .tutorial { width: min(100%, 46rem); margin-inline: auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(.85rem, 2.5vh, 1.6rem); }
 .tutorial-heading { max-width: 45rem; margin-inline: auto; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .7rem; color: var(--lime); font-size: .86em; font-weight: 750; letter-spacing: .035em; }
