@@ -236,3 +236,14 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .result-reasons[open] { padding-bottom: .8rem; }
 .result-options { display: flex; align-items: start; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .7rem; }
 .result-options .speech { margin-top: 0; }
+
+.main:has(.result-view) { text-align: center; }
+.result-brief .primary { position: relative; justify-content: center; padding-inline: 2.75rem; }
+.result-brief .primary svg { position: absolute; inset-inline-end: .85rem; }
+.result-options { justify-content: center; }
+.result-options .speech .actions { justify-content: center; }
+.result-reasons > :not(summary) { text-align: start; }
+@media (min-width: 62rem) {
+  .site:has(.result-view) { display: flex; flex-direction: column; }
+  .main:has(.result-view) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+}
