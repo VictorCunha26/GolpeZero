@@ -12,7 +12,6 @@ import { NextSteps, RiskResult } from "./Result";
 const modes = [
   { id: "message", label: "Mensagem" }, { id: "link", label: "Link" }, { id: "image", label: "Imagem" }
 ] as const;
-const stages = ["Analisar", "Entender o resultado", "O que fazer agora"];
 type Result = ReturnType<typeof responseSchema.parse>;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -223,13 +222,6 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
       {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : <>
-      {screen === 2 && <nav aria-label="Etapas da análise">
-        <ol className="progress">
-          {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>
-            <span className="stage-number" aria-hidden="true">{i < screen ? "✓" : i + 1}</span><span>{stage}</span>
-          </li>)}
-        </ol>
-      </nav>}
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
       <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : screen === 1 ? "workspace result-view" : "workspace"}>
         <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
