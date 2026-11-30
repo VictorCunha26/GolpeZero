@@ -8,7 +8,8 @@ import Icon from "./Icon";
 import Upload from "./Upload";
 import Tutorial from "./Tutorial";
 import { SenderField, SenderHistory } from "./SenderHistory";
-import { recordSender } from "../lib/sender-history";
+import { recordSender, normalizeSender } from "../lib/sender-history";
+import { suspiciousSenders } from "../lib/sender-conversation";
 import { NextSteps, RiskResult } from "./Result";
 
 const modes = [
@@ -33,6 +34,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [historyNotice, setHistoryNotice] = useState("");
   const [retry, setRetry] = useState<{ demo?: string } | null>(null);
   const [offline, setOffline] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
@@ -111,7 +113,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
 
   function restart() {
     setMessage(""); setLink(""); setFile(null); setMode("message"); setResult(null);
-    setError(""); setRetry(null); setIndex(0); setScreen(0);
+    setError(""); setHistoryNotice(""); setRetry(null); setIndex(0); setScreen(0);
   }
 
   function startApp() {
@@ -130,7 +132,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     if (request.current) return;
     setError("");
     setRetry(null);
-    if (offline) { setError("Você está sem internet. Conecte-se para fazer uma análise."); return; }
+    setHistoryNotice("");
     const value = mode === "image" ? file : (mode === "message" ? message : link).trim();
     if (!demo && (!value || (mode === "link" && typeof value === "string" && !validLink(value)))) {
       setError(mode === "image" ? "Escolha uma imagem primeiro." : mode === "link" ? "Cole um link completo que comece com https:// ou http://." : "Digite ou cole uma mensagem primeiro.");
@@ -145,6 +147,26 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     const timeout = AbortSignal.timeout(32_000);
     setBusy(true);
     try {
+      let matched = false;
+      let detected = 0;
+      let repeated = 0;
+      if (!demo && mode === "message" && typeof value === "string") {
+        const candidates = suspiciousSenders(value);
+        matched = candidates.some(item => sender && normalizeSender(item.sender)?.value === normalizeSender(sender)?.value);
+        for (const item of candidates) {
+          if (controller.signal.aborted) return;
+          const entry = await recordSender(item.sender, item.date + "\n" + item.body.trim().replace(/\s+/g, " ")).catch(() => undefined);
+          if (entry) {
+            detected++;
+            if (entry.count > 1) repeated++;
+          }
+        }
+        if (detected) setHistoryNotice(repeated
+          ? "Atenção. Um remetente suspeito apareceu mais de uma vez. Consulte o histórico."
+          : "Registramos no histórico o remetente que apresentou sinais de suspeita.");
+      }
+      if (controller.signal.aborted) return;
+      if (offline) { setError("Você está sem internet. Conecte-se para fazer uma análise."); return; }
       const response = await fetch("/api/analyze", { method: "POST", body: form, signal: AbortSignal.any([controller.signal, timeout]), cache: "no-store" });
       const payload = await response.json().catch(() => null);
       if (controller.signal.aborted) return;
@@ -154,7 +176,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       }
       const parsed = responseSchema.safeParse(payload);
       if (!parsed.success || parsed.data.demo !== Boolean(demo)) throw new Error("Não recebemos uma resposta completa. Tente novamente.");
-      if (!demo && sender && parsed.data.analysis.risk !== "baixo") await recordSender(sender).catch(() => {});
+      if (!demo && sender && !matched && parsed.data.analysis.risk !== "baixo") await recordSender(sender).catch(() => {});
       if (controller.signal.aborted) return;
       setResult(parsed.data);
       setMessage(""); setLink(""); setFile(null);
@@ -229,8 +251,9 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     <main className="wrap main" id="main" tabIndex={-1}>
       {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : view === "history" ? <SenderHistory back={() => navigate("analyze")} /> : <>
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
+      {historyNotice && <p className="notice" role="status"><Icon name="alert" />{historyNotice}</p>}
       <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : "workspace result-view"}>
-        <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
+      <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
           <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Resultado" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
 
@@ -252,7 +275,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                 {modes.map(({ id }) => <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={mode !== id}>
                   {mode === id && (id === "message" ? <>
                     <label className="sr-only" htmlFor="field-message">Cole ou digite a mensagem</label>
-                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Cole ou digite a mensagem" />
+                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Cole a mensagem ou um trecho da conversa" />
                     {message.length >= MAX_TEXT - 500 && <p className="muted small">{message.length} de {MAX_TEXT} caracteres</p>}
                   </> : id === "link" ? <>
                     <label className="sr-only" htmlFor="field-link">Cole o link</label>

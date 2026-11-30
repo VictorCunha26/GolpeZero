@@ -396,3 +396,24 @@ test("análise de atenção associa remetente local sem enviar o e-mail à API",
   const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
   assert.ok(stored && !stored.includes("origem@example.invalid"));
 }));
+
+test("histórico colado registra remetentes automaticamente sem recontar mensagens", () => pageFor({ serviceWorkers: "block" }, async page => {
+  await page.route("**/api/analyze", route => route.fulfill({ status: 503, json: { error: "Análise real indisponível." } }));
+  await openApp(page);
+  const field = page.getByLabel("Cole ou digite a mensagem");
+  await field.fill([
+    "29/11/2026 15:30 - +55 11 91234-5678: Faz um Pix pra mim?",
+    "29/11/2026 15:31 - Eu: Vou confirmar por telefone.",
+    "29/11/2026 15:33 - (11) 91234-5678: Me envie o código SMS imediatamente.",
+  ].join("\n"));
+  await button(page, "Analisar possível golpe").click();
+  await visible(page.getByText(/Um remetente suspeito apareceu mais de uma vez/));
+  await button(page, "Tentar novamente").click();
+  await visible(page.getByText("Análise real indisponível.", { exact: true }));
+  await button(page, "Menu").click();
+  await button(page, "Histórico de remetentes").click();
+  await visible(page.getByText(/2 registros ·/));
+  assert.equal(await page.locator(".history-entry").count(), 1);
+  const stored = await page.evaluate(() => localStorage.getItem("golpezero-senders-v1"));
+  assert.ok(stored && !stored.includes("Pix pra mim") && !stored.includes("91234-5678"));
+}));

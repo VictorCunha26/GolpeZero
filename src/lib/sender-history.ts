@@ -1,4 +1,4 @@
-export type SenderEntry = { id: string; label: string; count: number; lastSeen: number };
+export type SenderEntry = { id: string; label: string; count: number; lastSeen: number; seen?: string[] };
 
 const historyKey = "golpezero-senders-v1";
 const secretKey = "golpezero-senders-secret-v1";
@@ -51,14 +51,19 @@ export async function findSender(raw: string) {
   return senderEntries().find(entry => entry.id === id);
 }
 
-export async function recordSender(raw: string) {
+export async function recordSender(raw: string, messageKey?: string) {
   const sender = normalizeSender(raw);
   if (!sender) return undefined;
   const id = await senderId(sender.value);
   const entries = senderEntries();
-  const count = (entries.find(entry => entry.id === id)?.count ?? 0) + 1;
-  const entry = { id, label: sender.label, count, lastSeen: Date.now() };
-  localStorage.setItem(historyKey, JSON.stringify([entry, ...entries.filter(item => item.id !== id)].slice(0, 100)));
+  const previous = entries.find(entry => entry.id === id);
+  const fingerprint = messageKey ? await senderId(id + ":" + messageKey) : undefined;
+  const current = fingerprint ? senderEntries().find(entry => entry.id === id) : previous;
+  if (fingerprint && current?.seen?.includes(fingerprint)) return undefined;
+  const count = (current?.count ?? 0) + 1;
+  const seen = fingerprint ? [fingerprint, ...(current?.seen ?? [])].slice(0, 100) : current?.seen;
+  const entry = { id, label: sender.label, count, lastSeen: Date.now(), seen };
+  localStorage.setItem(historyKey, JSON.stringify([entry, ...senderEntries().filter(item => item.id !== id)].slice(0, 100)));
   return entry;
 }
 
