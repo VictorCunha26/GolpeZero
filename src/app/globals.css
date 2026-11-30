@@ -58,7 +58,7 @@ label { display: block; font-size: .94em; font-weight: 690; margin-bottom: .5rem
 textarea, input[type="url"] { display: block; width: 100%; min-height: 3.15rem; padding: .8rem; font: inherit; color: var(--white); background: #080f29; border: 1px solid var(--field-border); border-radius: .65rem; }
 textarea { min-height: 8.5rem; resize: vertical; }
 textarea::placeholder, input::placeholder { color: #aebbd5; opacity: 1; }
-.muted, .side p { color: var(--muted); }
+.muted { color: var(--muted); }
 .small { font-size: .83em; }
 fieldset .small, .upload .small { margin-top: .5rem; }
 fieldset .small:empty { display: none; }
@@ -81,13 +81,13 @@ svg { flex-shrink: 0; }
 .preview { display: block; max-width: 100%; max-height: 16rem; object-fit: contain; border-radius: .45rem; }
 .upload .actions { margin-block: .5rem; }
 .upload p, .result-card p, .signals, .step-list { overflow-wrap: anywhere; }
-.side { display: none; }
-.side-card { background: radial-gradient(ellipse at 100% 0, #1c2a3f, var(--card) 64%); }
-.side-icon { width: 3.1rem; height: 3.1rem; display: grid; place-items: center; background: #273746; color: var(--lime); border-radius: .8rem; margin-bottom: 1rem; }
-.side p { font-size: .91em; margin-top: .4rem; }
-.side-row { display: flex; gap: .65rem; align-items: flex-start; margin-top: 1rem; }
-.side-row svg { margin-top: .16rem; color: var(--lime); }
-.side-row p { margin-top: .1rem; }
+
+
+
+
+
+
+
 .divider { border-top: 1px solid var(--border); margin-block: 1.15rem; }
 .demo { margin-top: 1rem; padding: .15rem 1rem; }
 summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight: 650; }
@@ -115,10 +115,10 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 @media (min-width: 55rem) {
   .main { padding-top: 1.65rem; }
   .progress { margin-bottom: 2.15rem; }
-  .workspace.with-aside { grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem); gap: 2rem; }
-  .with-aside .flow { margin: 0; }
-  .with-aside h1 { max-width: 13em; }
-  .side { display: block; align-self: start; margin-top: 1.2rem; }
+
+
+
+
 }
 @media (max-width: 32rem) {
   .progress li { flex-direction: column; align-items: start; }
@@ -145,10 +145,10 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .site-menu { position: absolute; z-index: 5; top: calc(100% + .55rem); right: 0; display: grid; min-width: 13rem; padding: .4rem; border: 1px solid var(--border); border-radius: .8rem; background: #101a39; box-shadow: 0 1rem 2rem #0005; }
 .site-menu button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .7rem; border: 0; border-radius: .5rem; background: transparent; color: var(--white); text-align: left; font: inherit; font-size: .9em; }
 .site-menu button:hover { background: #263453; }
-.workspace.with-aside { grid-template-columns: minmax(0, 1fr); }
-.with-aside .flow { margin-inline: auto; width: min(100%, 43rem); }
-.with-aside h1, .with-aside .intro { margin-inline: auto; text-align: center; }
-.side { display: none; }
+
+
+
+
 .site.tutorial-view { display: flex; flex-direction: column; }
 .tutorial-view .main { display: flex; flex: 1; padding-block: clamp(.85rem, 3vh, 2rem); }
 .tutorial-view .bottom { display: none; }
@@ -254,4 +254,15 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-icon i { transition: none; }
+}
+
+.analysis-home .analysis-panel { max-width: 42rem; }
+.analysis-panel h1 { margin: 0; padding: .9rem 1.25rem; border-bottom: 1px solid var(--border); border-radius: 1.1rem 1.1rem 0 0; background: #1a2542; color: var(--lime); font-size: 1.2em; letter-spacing: 0; }
+.analysis-panel textarea { min-height: clamp(9rem, 24vh, 15rem); }
+.analysis-panel .analyze-submit { justify-content: center; }
+.analysis-panel .analyze-submit svg:last-child { display: none; }
+.analysis-panel .demo { margin: 0; padding: .15rem clamp(1rem, 2.8vw, 1.6rem); border-top: 1px solid var(--border); }
+.analysis-panel .demo summary { font-size: .9em; }
+@media (min-width: 40rem) {
+  .analysis-panel .analyze-submit { display: flex; width: auto; min-width: 13rem; margin-inline-start: auto; }
 }

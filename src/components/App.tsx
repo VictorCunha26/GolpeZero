@@ -201,41 +201,41 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
       {view === "tutorial" ? <Tutorial onStart={startApp} /> : view === "chat" ? <Chat onAnalyze={() => navigate("analyze")} /> : <>
-      <nav aria-label="Etapas da análise">
+      {screen !== 0 && <nav aria-label="Etapas da análise">
         <ol className="progress">
           {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>
             <span className="stage-number" aria-hidden="true">{i < screen ? "✓" : i + 1}</span><span>{stage}</span>
           </li>)}
         </ol>
-      </nav>
+      </nav>}
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
-      <div className={screen === 0 && !easy ? "workspace with-aside" : "workspace"}>
-        <div className="flow">
-          <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Recebeu uma mensagem suspeita?" : screen === 1 ? "Veja o que encontramos" : "O que fazer agora?"}</h1>
+      <div className={screen === 0 ? "workspace analysis-home" : "workspace"}>
+        <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
+          <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Veja o que encontramos" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
-            <p className="intro">{easy ? "Envie a mensagem, o link ou a imagem. Vamos explicar os sinais de risco." : "Cole a mensagem, o link ou envie uma imagem. Vamos ajudar você a entender os sinais de risco."}</p>
-            <form className="card form-card" onSubmit={handleForm} noValidate aria-busy={busy}>
+
+            <form className="form-card" onSubmit={handleForm} noValidate aria-busy={busy}>
               <fieldset disabled={busy}>
-                <legend className="field-heading">O que você quer analisar?</legend>
+                <legend className="sr-only">Tipo de conteúdo</legend>
                 <div role="tablist" aria-label="Tipo de conteúdo" className="tabs">
                   {modes.map(({ id, label }, i) => <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={mode === id} aria-controls={`panel-${id}`} tabIndex={mode === id ? 0 : -1} onKeyDown={event => tabKey(event, i)} onClick={() => setTab(id)}><Icon name={id} />{label}</button>)}
                 </div>
                 {modes.map(({ id }) => <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={mode !== id}>
                   {mode === id && (id === "message" ? <>
-                    <label htmlFor="field-message">Cole ou digite a mensagem</label>
-                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Ex.: Sua conta será bloqueada hoje. Clique aqui para regularizar." />
+                    <label className="sr-only" htmlFor="field-message">Cole ou digite a mensagem</label>
+                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Cole ou digite a mensagem" />
                     {message.length >= MAX_TEXT - 500 && <p className="muted small">{message.length} de {MAX_TEXT} caracteres</p>}
                   </> : id === "link" ? <>
-                    <label htmlFor="field-link">Cole o link</label>
-                    <input id="field-link" type="url" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={MAX_LINK} aria-describedby="link-help" placeholder="https://exemplo.com" value={link} onChange={event => { setLink(event.target.value); setError(""); setRetry(null); }} />
-                    <p className="muted small" id="link-help">Vamos ler o endereço sem abrir o site.</p>
+                    <label className="sr-only" htmlFor="field-link">Cole o link</label>
+                    <input id="field-link" type="url" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={MAX_LINK} aria-describedby="link-help" placeholder="Cole o link completo" value={link} onChange={event => { setLink(event.target.value); setError(""); setRetry(null); }} />
+                    <p className="muted small" id="link-help">O site não será aberto.</p>
                   </> : <Upload file={file} onFile={setFile} report={text => { setError(text); setRetry(null); }} />)}
                 </div>)}
                 {((mode === "message" && message) || (mode === "link" && link)) && <button type="button" className="text-button clear" onClick={clear}>Limpar {mode === "message" ? "mensagem" : "link"}</button>}
               </fieldset>
               <div className="feedback" role="alert">{error}</div>
               <div>{busy && <p className="loading">Estamos analisando. Isso pode levar alguns segundos.</p>}</div>
-              <button ref={analysisButton} aria-disabled={busy || offline} className="primary" type="submit"><Icon name="search" />{retry ? "Tentar novamente" : "Analisar possível golpe"}<Icon name="arrow" /></button>
+              <button ref={analysisButton} aria-disabled={busy || offline} className="primary analyze-submit" type="submit"><Icon name="search" />{retry ? "Tentar novamente" : "Analisar possível golpe"}<Icon name="arrow" /></button>
               {busy && <button ref={cancellation} className="text-button center" type="button" onClick={cancel}>Cancelar análise</button>}
               <p className="privacy-note"><Icon name="lock" size={17} /> <span>Evite enviar senhas, códigos e dados bancários.</span></p>
               {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <a href="#privacidade" onClick={() => {
@@ -243,9 +243,9 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                 if (notice) { notice.open = true; notice.querySelector("summary")?.focus(); }
               }}>Veja como seus dados são usados</a>.</p>}
             </form><div className="sr-only" role="status">{busy ? "Estamos analisando. Isso pode levar alguns segundos." : ""}</div>
-            {demoMode && <details className="card demo">
+            {demoMode && <details className="demo">
               <summary>Experimentar exemplos</summary>
-              <p className="muted small">Demonstração com respostas prontas. A análise de conteúdo próprio ainda não está disponível.</p>
+              <p className="muted small">Exemplos prontos. Análise própria indisponível.</p>
               <ul>
                 {demos.map(demo => <li key={demo.id}><button type="button" className="secondary" disabled={busy || offline} onClick={() => void submit(demo.id)}>{demo.label}</button><span>{demo.sample}</span></li>)}
               </ul>
@@ -254,16 +254,6 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {screen === 1 && result && <RiskResult data={result.analysis} demo={result.demo} easy={easy} guide={() => { setIndex(0); setScreen(2); }} restart={restart} />}
           {screen === 2 && result && <NextSteps data={result.analysis} demo={result.demo} easy={easy} index={index} setIndex={setIndex} back={() => setScreen(1)} restart={restart} />}
         </div>
-        {screen === 0 && !easy && <aside className="side">
-          <div className="card side-card">
-            <div className="side-icon"><Icon name="shield" size={30} /></div>
-            <h2>Entenda os sinais de risco e saiba o que fazer agora.</h2>
-            <p>Veja o que chamou atenção e encontre um próximo passo seguro.</p>
-            <div className="divider" />
-            <div className="side-row"><Icon name="link" /><div><strong>Links ficam fechados</strong><p>Lemos somente o endereço.</p></div></div>
-            <div className="side-row"><Icon name="sound" /><div><strong>Ouça se preferir</strong><p>O resultado e as orientações podem ser lidos em voz alta.</p></div></div>
-          </div>
-        </aside>}
       </div>
       </>}
     </main>
