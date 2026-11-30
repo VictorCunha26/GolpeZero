@@ -6,27 +6,27 @@ import Icon from "./Icon";
 const steps = [
   {
     title: "Desconfie da urgência",
-    description: "Ameaçar um bloqueio para fazer você agir depressa é um sinal de risco.",
+    description: "A ameaça de bloqueio tenta fazer você agir com pressa.",
     kind: "message",
     label: "Exemplo de mensagem",
-    text: "Sua conta será bloqueada hoje. Regularize agora para evitar o cancelamento.",
+    before: "Sua conta será ", highlight: "bloqueada hoje", after: ". Regularize agora.",
     action: "Abra o aplicativo oficial do banco para conferir se há algum aviso.",
   },
   {
     title: "Confira antes de clicar",
-    description: "Um endereço pode parecer oficial sem pertencer à empresa. O GolpeZero lê o endereço sem abrir o site.",
+    description: "O nome parece de banco. O domínio destacado mostra onde o endereço realmente aponta.",
     kind: "link",
     label: "Exemplo de link",
-    text: "https://banco-seguro.exemplo.invalid/atualizar",
+    before: "https://banco-seguro.", highlight: "exemplo.invalid", after: "/atualizar",
     action: "No GolpeZero, escolha Link e cole o endereço que recebeu.",
   },
   {
     title: "Envie uma captura de tela",
-    description: "Um print pode mostrar a conversa e o pedido suspeito, mesmo quando você não consegue copiar o texto.",
+    description: "Neste print, a pessoa diz que mudou de número e já pede dinheiro.",
     kind: "image",
     label: "Exemplo de print de conversa",
-    text: "Mãe, troquei de número. Faz um Pix de R$ 150 pra mim? Preciso agora.",
-    action: "Esconda nomes, telefones e dados bancários no print. Depois escolha Imagem no GolpeZero.",
+    before: "Mãe, troquei de número. ", highlight: "Faz um Pix de R$ 150", after: " pra mim?",
+    action: "Cubra os dados pessoais no print e envie pela opção Imagem.",
   },
 ] as const;
 
@@ -56,7 +56,7 @@ export default function Tutorial({ onStart }: { onStart: () => void }) {
           <div className="example-window-top" aria-hidden="true"><span /><span /><span /></div>
           <div className="example-content">
             <h2 className="example-label">{step.label}</h2>
-            <p className="example-message">{step.text}</p>
+            <p className="example-message">{step.before}<mark>{step.highlight}</mark>{step.after}</p>
           </div>
         </div>
       </div>

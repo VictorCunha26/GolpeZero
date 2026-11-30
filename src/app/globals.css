@@ -166,11 +166,12 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .example-content { display: grid; gap: .5rem; padding: .8rem; }
 .example-label { color: #46536b; font-size: .88em; font-weight: 800; }
 .example-message { display: block; padding: .7rem; border-radius: .55rem; background: white; font-size: 1em; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.example-message mark { padding-inline: .14em; border-radius: .22em; background: #ffefb6; color: #242012; font-weight: 800; }
 .example-visual.message .example-message { border-left: 3px solid #f4a16e; }
 .example-visual.link .example-message { color: #275b9c; }
 .example-visual.image .example-window { background: #dce6f3; }
 .example-visual.image .example-content { align-content: center; }
-.example-visual.image .example-message { border: 1px dashed #7b91b6; background: #eff5fc; }
+.example-visual.image .example-message { max-width: 26rem; border: 1px solid #a2b9aa; border-bottom-left-radius: .18rem; background: #edf8ee; }
 .tutorial-copy { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; }
 
 
