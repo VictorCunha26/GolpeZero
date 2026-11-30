@@ -1,5 +1,9 @@
-import { analyze, ProviderError } from "../../../lib/ai";
+import { ProviderError } from "../../../lib/ai";
+import { runAnalysis } from "../../../lib/pipeline";
 import { demos } from "../../../lib/demo";
+import { fuse } from "../../../lib/fusion";
+import { textEvidence } from "../../../lib/risk-engine";
+import { enrichedAnalysisSchema } from "../../../lib/schema";
 import { prepareImage } from "../../../lib/image";
 import { MAX_IMAGE, MAX_LINK, MAX_TEXT, validLink } from "../../../lib/input";
 
@@ -50,6 +54,7 @@ async function readForm(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const started = performance.now();
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail("Abra o GolpeZero e tente novamente.", 403);
   if (!allow(request)) return fail("Muitas análises seguidas. Espere um minuto e tente de novo.", 429, { "Retry-After": "60" });
   const form = await readForm(request);
@@ -64,9 +69,11 @@ export async function POST(request: Request) {
   if (mode === "demo") {
     if (key) return fail("Use o formulário para analisar seu conteúdo.", 409);
     const sample = demos.find(item => item.id === content);
-    return sample ? Response.json({ analysis: sample.analysis, demo: true }, { headers }) : fail("Escolha um exemplo da lista.");
+    if (!sample) return fail("Escolha um exemplo da lista.");
+    const analysis = enrichedAnalysisSchema.parse(fuse(textEvidence(sample.sample), sample.analysis, false));
+    return Response.json({ analysis, demo: true }, { headers });
   }
-  let input: Parameters<typeof analyze>[0];
+  let input: Parameters<typeof runAnalysis>[0];
   if (mode === "message" || mode === "link") {
     if (typeof content !== "string") return fail("Digite ou cole o conteúdo.");
     const value = content.trim();
@@ -84,7 +91,7 @@ export async function POST(request: Request) {
   }
   if (!key) return fail("A análise com inteligência artificial ainda não está disponível. Experimente um exemplo da demonstração.", 503);
   try {
-    const analysis = await analyze(input, key, request.signal);
+    const analysis = await runAnalysis(input, key, request.signal, started);
     return Response.json({ analysis, demo: false }, { headers });
   } catch (error) {
     const status = error instanceof ProviderError ? error.status : 503;

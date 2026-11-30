@@ -288,3 +288,15 @@ test("envia mensagem, URL como texto e print pelo formulário", () => pageFor({ 
   assert.match(calls[2], /name="mode"\r\n\r\nimage/);
   assert.match(calls[2], /filename="print\.png"/);
 }));
+
+test("health público expõe somente status, dependências e versão", async () => {
+  const response = await fetch(base + "/api/health");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const health = await response.json();
+  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "version"]);
+  assert.equal(typeof health.database, "boolean");
+  assert.equal(health.ai, false);
+  assert.equal(health.status, "degraded");
+  assert.match(health.version, /^\d+\.\d+\.\d+$/);
+});
