@@ -257,7 +257,7 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
   .menu-icon i { transition: none; }
 }
 
-.analysis-home .analysis-panel { max-width: 56rem; }
+.analysis-home .analysis-panel { width: 100%; max-width: 56rem; }
 .analysis-panel h1 { margin: 0; padding: .9rem 1.25rem; border-bottom: 1px solid var(--border); border-radius: 1.1rem 1.1rem 0 0; background: #1a2542; color: var(--lime); font-size: 1.2em; letter-spacing: 0; }
 .analysis-panel textarea { min-height: clamp(12rem, 31vh, 19rem); }
 .analysis-panel .analyze-submit { justify-content: center; }
