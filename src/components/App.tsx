@@ -223,7 +223,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
       {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : <>
-      {screen !== 0 && <nav aria-label="Etapas da análise">
+      {screen === 2 && <nav aria-label="Etapas da análise">
         <ol className="progress">
           {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>
             <span className="stage-number" aria-hidden="true">{i < screen ? "✓" : i + 1}</span><span>{stage}</span>
@@ -231,9 +231,9 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
         </ol>
       </nav>}
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
-      <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : "workspace"}>
+      <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : screen === 1 ? "workspace result-view" : "workspace"}>
         <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
-          <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Veja o que encontramos" : "O que fazer agora?"}</h1>
+          <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Resultado" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
 
             <form className="form-card" onSubmit={handleForm} noValidate aria-busy={busy}>

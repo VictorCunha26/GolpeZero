@@ -7,19 +7,24 @@ const riskLabels = { baixo: "RISCO BAIXO", atencao: "ATENÇÃO", alto: "RISCO AL
 const uncertainty = "Esta análise não confirma com certeza se é golpe.";
 
 export function RiskResult({ data, demo, easy, guide, restart }: { data: Analysis; demo: boolean; easy: boolean; guide: () => void; restart: () => void }) {
-  const spoken = [riskLabels[data.risk], data.summary, ...data.signals, ...(easy ? [] : [data.explanation]), uncertainty].join(" ");
-  return <div className="card result-card">
-    {demo && <p className="demo-label">Resultado de demonstração</p>}
+  const spoken = [riskLabels[data.risk], data.summary, uncertainty].join(". ");
+  return <div className="card result-card result-brief">
     <span className={`risk ${data.risk}`}><Icon name={data.risk === "baixo" ? "shield" : "alert"} />{riskLabels[data.risk]}</span>
+    {demo && <p className="demo-label">Resultado de demonstração</p>}
     <p className="result-summary">{data.summary}</p>
-    <div className="divider" />
-    <h2>Por que apareceu esse resultado?</h2>
-    {data.signals.length > 0 ? <ul className="signals">{data.signals.map((signal, i) => <li key={i}>{signal}</li>)}</ul> : <p>Nenhum sinal claro foi identificado no conteúdo enviado.</p>}
-    {!easy && <p className="muted">{data.explanation}</p>}
-    <p className="notice"><Icon name="shield" /><span>{uncertainty}</span></p>
-    <Speech key={String(easy)} label="Ouvir resultado" text={demo ? "Resultado de demonstração. " + spoken : spoken} />
+    <p className="muted small result-caution">{uncertainty}</p>
     <button className="primary" type="button" onClick={guide}>O que fazer agora? <Icon name="arrow" /></button>
-    <button className="text-button center" type="button" onClick={restart}>Analisar outro conteúdo</button>
+    <details className="result-reasons">
+      <summary>Ver motivos</summary>
+      {data.signals.length > 0
+        ? <ul className="signals">{[...new Set(data.signals)].map(signal => <li key={signal}>{signal}</li>)}</ul>
+        : <p>Nenhum sinal claro foi encontrado.</p>}
+      <p className="muted">{data.explanation}</p>
+    </details>
+    <div className="result-options">
+      <Speech key={String(easy)} label="Ouvir resultado" text={demo ? "Resultado de demonstração. " + spoken : spoken} />
+      <button className="text-button" type="button" onClick={restart}>Analisar outro conteúdo</button>
+    </div>
   </div>;
 }
 

@@ -65,7 +65,7 @@ async function pageFor(options, run) {
 async function demo(page, name) {
   if (!await page.locator(".demo").evaluate(node => node.open)) await page.getByText("Experimentar exemplos", { exact: true }).click();
   await button(page, name).click();
-  await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
+  await visible(page.getByRole("heading", { name: "Resultado" }));
 }
 
 test("tutorial com exemplos leva à análise e privacidade fica no menu", () => pageFor({}, async page => {
@@ -115,12 +115,17 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
     await visible(page.getByText(risk, { exact: true }));
     await visible(page.getByText("Resultado de demonstração", { exact: true }));
     await visible(page.getByText("Esta análise não confirma com certeza se é golpe.", { exact: true }));
-    assert.equal(await page.locator(":focus").textContent(), "Veja o que encontramos");
+    assert.equal(await page.locator(":focus").textContent(), "Resultado");
+    const reasons = page.locator(".result-reasons");
+    assert.equal(await reasons.evaluate(node => node.open), false);
+    await reasons.getByText("Ver motivos", { exact: true }).click();
+    await visible(reasons.getByRole("list"));
+    await reasons.getByText("Ver motivos", { exact: true }).click();
     await button(page, "O que fazer agora?").click();
     assert.equal(await page.locator(":focus").textContent(), "O que fazer agora?");
     assert.ok(await page.locator(".step-list li").count() >= 1);
     await button(page, "Voltar ao resultado").click();
-    await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
+    await visible(page.getByRole("heading", { name: "Resultado" }));
     await button(page, "Analisar outro conteúdo").click();
   }
 }));
@@ -313,14 +318,14 @@ test("envia mensagem, URL como texto e print pelo formulário", () => pageFor({ 
   await openApp(page);
   await page.getByLabel("Cole ou digite a mensagem").fill("Mensagem sintética.");
   await button(page, "Analisar possível golpe").click();
-  await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
+  await visible(page.getByRole("heading", { name: "Resultado" }));
   assert.match(calls[0], /name="mode"\r\n\r\nmessage/);
   assert.match(calls[0], /Mensagem sintética/);
   await button(page, "Analisar outro conteúdo").click();
   await page.getByRole("tab", { name: "Link" }).click();
   await page.getByLabel("Cole o link", { exact: true }).fill("https://exemplo.invalid/revisar");
   await button(page, "Analisar possível golpe").click();
-  await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
+  await visible(page.getByRole("heading", { name: "Resultado" }));
   assert.match(calls[1], /name="mode"\r\n\r\nlink/);
   assert.match(calls[1], /https:\/\/exemplo\.invalid\/revisar/);
   await button(page, "Analisar outro conteúdo").click();
@@ -328,7 +333,7 @@ test("envia mensagem, URL como texto e print pelo formulário", () => pageFor({ 
   await page.locator('input[type="file"]').setInputFiles(decodeURIComponent(fixture.pathname).replace(/^\/([A-Za-z]:\/)/, "$1"));
   await visible(page.getByAltText("Prévia da imagem escolhida"));
   await button(page, "Analisar possível golpe").click();
-  await visible(page.getByRole("heading", { name: "Veja o que encontramos" }));
+  await visible(page.getByRole("heading", { name: "Resultado" }));
   assert.match(calls[2], /name="mode"\r\n\r\nimage/);
   assert.match(calls[2], /filename="print\.png"/);
 }));

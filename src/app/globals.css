@@ -228,3 +228,14 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 @media (min-width: 62rem) {
   .analysis-home.with-examples { grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem); align-items: start; }
 }
+
+.result-view .flow { max-width: 40rem; }
+.result-view h1 { font-size: clamp(1.9rem, 1.55rem + 1.7vw, 2.75rem); }
+.result-brief .demo-label { display: inline-block; margin: .4rem 0 .4rem .7rem; }
+.result-brief .result-summary { line-height: 1.35; }
+.result-caution { margin-top: .45rem; }
+.result-reasons { margin-top: 1rem; border-block: 1px solid var(--border); }
+.result-reasons summary { padding: .25rem 0; }
+.result-reasons[open] { padding-bottom: .8rem; }
+.result-options { display: flex; align-items: start; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .7rem; }
+.result-options .speech { margin-top: 0; }
