@@ -34,7 +34,7 @@ export function NextSteps({ data, easy, index, setIndex, back, restart, demo }: 
 }) {
   const steps = safeSteps(data.next_steps);
   const shown = easy ? [[steps[index], index] as const] : steps.map((step, i) => [step, i] as const);
-  return <div className="card result-card">
+  return <div className="card result-card guidance-card">
     {demo && <p className="demo-label">Orientações de demonstração</p>}
     {easy && <p className="muted small" aria-live="polite">Passo {index + 1} de {steps.length}<span className="sr-only">. {steps[index]}</span></p>}
     <ol className="step-list" aria-label="Orientações">
@@ -44,8 +44,12 @@ export function NextSteps({ data, easy, index, setIndex, back, restart, demo }: 
       <button type="button" className="secondary" aria-disabled={index === 0} onClick={() => { if (index > 0) setIndex(index - 1); }}>Passo anterior</button>
       <button type="button" className="secondary" aria-disabled={index === steps.length - 1} onClick={() => { if (index < steps.length - 1) setIndex(index + 1); }}>Próximo passo</button>
     </div>}
-    <Speech key={easy ? index : "all"} label="Ouvir orientações" text={(demo ? "Orientações de demonstração. " : "") + shown.map(([step, i]) => `Passo ${i + 1}. ${step}`).join(" ")} />
-    <button className="primary" type="button" onClick={restart}>Fazer outra análise <Icon name="arrow" /></button>
-    <button className="text-button center" type="button" onClick={back}>Voltar ao resultado</button>
+    <div className="guidance-footer">
+      <button className="primary" type="button" onClick={restart}>Fazer outra análise <Icon name="arrow" /></button>
+      <div className="guidance-options">
+        <Speech key={easy ? index : "all"} label="Ouvir orientações" text={(demo ? "Orientações de demonstração. " : "") + shown.map(([step, i]) => `Passo ${i + 1}. ${step}`).join(" ")} />
+        <button className="text-button" type="button" onClick={back}>Voltar ao resultado</button>
+      </div>
+    </div>
   </div>;
 }
