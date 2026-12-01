@@ -80,6 +80,6 @@ Consulte a [documentação do backend](docs/BACKEND.md) para entender pontuaçã
 
 ## Histórico local de remetentes
 
-O cartão lateral mostra os três remetentes mais recentes. Em **Menu → Histórico de remetentes**, confira registros dos últimos 90 dias e remova entradas. Ficam salvos no navegador somente o identificador derivado por HMAC-SHA-256, o rótulo mascarado, a contagem e a data.
+O cartão de histórico fica abaixo dos exemplos e mostra até três remetentes recentes. Em **Menu → Histórico de remetentes**, confira registros dos últimos 90 dias e remova entradas. Ficam salvos no navegador somente o identificador derivado por HMAC-SHA-256, o rótulo mascarado, a contagem e a data.
 
 Ao analisar um trecho de conversa colado que contenha remetentes identificados por telefone, e-mail ou domínio, o navegador avalia cada mensagem identificável com as regras locais e registra aquelas com sinais suficientes. As mensagens reconhecidas são deduplicadas por impressões digitais protegidas. Nomes de contato sem identificador não são convertidos em números. A aplicação usa somente o conteúdo que a pessoa cola no formulário.

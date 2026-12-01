@@ -112,8 +112,8 @@ test("quatro demonstrações, três riscos, foco, orientação e reinício", () 
   assert.ok(form && examples && examples.x >= form.x + form.width);
   const viewport = page.viewportSize();
   const history = await page.getByRole("complementary", { name: "Histórico de remetentes" }).boundingBox();
-  assert.ok(history && history.x + history.width <= form.x);
-  assert.ok(viewport && Math.abs(history.x - (viewport.width - examples.x - examples.width)) <= 2);
+  assert.ok(history && Math.abs(history.x - examples.x) <= 2 && history.y >= examples.y + examples.height);
+  assert.ok(viewport && Math.abs(form.x - (viewport.width - examples.x - examples.width)) <= 2);
   const messageField = await page.getByLabel("Cole ou digite a mensagem").boundingBox();
   assert.ok(messageField && messageField.height >= 320);
   for (const [name, risk] of [["Pedido de Pix", "RISCO ALTO"], ["Aviso de bloqueio", "ATENÇÃO"], ["Prêmio com taxa", "RISCO ALTO"], ["Lembrete comum", "RISCO BAIXO"]]) {

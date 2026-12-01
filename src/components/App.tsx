@@ -248,7 +248,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       {view === "tutorial" ? <Tutorial assistive={easy} onStart={startApp} /> : view === "history" ? <SenderHistory back={() => navigate("analyze")} /> : <>
       {offline && <p className="notice" role="status"><Icon name="alert" />Você está sem internet. Conecte-se para fazer uma análise.</p>}
       {historyNotice && <p className="notice" role="status"><Icon name="alert" />{historyNotice}</p>}
-      <div className={screen === 0 ? (demoMode ? "workspace analysis-home with-examples" : "workspace analysis-home") : "workspace result-view"}>
+      <div className={screen === 0 ? "workspace analysis-home" : "workspace result-view"}>
       <div className={screen === 0 ? "flow card analysis-panel" : "flow"}>
           <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Resultado" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
@@ -291,27 +291,29 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           {screen === 1 && result && <RiskResult data={result.analysis} demo={result.demo} easy={easy} guide={() => { setIndex(0); setScreen(2); }} restart={restart} />}
           {screen === 2 && result && <NextSteps data={result.analysis} demo={result.demo} easy={easy} index={index} setIndex={setIndex} back={() => setScreen(1)} restart={restart} />}
         </div>
-        {screen === 0 && <RecentSenders open={() => navigate("history")} />}
-        {screen === 0 && demoMode && <aside className="card examples-panel" aria-label="Exemplos de demonstração">
-          <details className="demo" open>
-            <summary>Experimentar exemplos</summary>
-            <div className="support-body">
-              <p className="muted small">Resultados de demonstração.</p>
-            <ul className="example-list">
-              {demos.map(demo => <li key={demo.id}>
-                <button className="example-option" type="button" disabled={busy || offline}
-                  aria-labelledby={`example-name-${demo.id}`} aria-describedby={`example-sample-${demo.id}`}
-                  onClick={() => void submit(demo.id)}>
-                  <span className="example-option-title">
-                    <strong id={`example-name-${demo.id}`}>{demo.label}</strong><Icon name="arrow" size={18} />
-                  </span>
-                  <span className="example-option-sample" id={`example-sample-${demo.id}`}>{demo.sample}</span>
-                </button>
-              </li>)}
-            </ul>
-            </div>
-          </details>
-        </aside>}
+        {screen === 0 && <div className="analysis-sidebar">
+          {demoMode && <aside className="card examples-panel" aria-label="Exemplos de demonstração">
+            <details className="demo" open>
+              <summary>Experimentar exemplos</summary>
+              <div className="support-body">
+                <p className="muted small">Resultados de demonstração.</p>
+              <ul className="example-list">
+                {demos.map(demo => <li key={demo.id}>
+                  <button className="example-option" type="button" disabled={busy || offline}
+                    aria-labelledby={`example-name-${demo.id}`} aria-describedby={`example-sample-${demo.id}`}
+                    onClick={() => void submit(demo.id)}>
+                    <span className="example-option-title">
+                      <strong id={`example-name-${demo.id}`}>{demo.label}</strong><Icon name="arrow" size={18} />
+                    </span>
+                    <span className="example-option-sample" id={`example-sample-${demo.id}`}>{demo.sample}</span>
+                  </button>
+                </li>)}
+              </ul>
+              </div>
+            </details>
+          </aside>}
+          <RecentSenders open={() => navigate("history")} />
+        </div>}
       </div>
       </>}
     </main>

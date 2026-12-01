@@ -250,10 +250,9 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .history-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem; border: 1px solid var(--border); border-radius: .65rem; }
 
 .history-panel .secondary { width: 100%; margin-top: .85rem; justify-content: space-between; }
-@media (min-width: 64rem) {
-  .analysis-home:has(.history-panel) { grid-template-columns: minmax(12rem, 21%) minmax(0, 1fr); align-items: start; }
-  .analysis-home.with-examples:has(.history-panel) { grid-template-columns: minmax(13rem, 22%) minmax(0, 1fr) minmax(13rem, 22%); }
-  .analysis-home .analysis-panel { grid-column: 2; grid-row: 1; }
-  .analysis-home .history-panel { grid-column: 1; grid-row: 1; }
-  .analysis-home.with-examples > .examples-panel:not(.history-panel) { grid-column: 3; grid-row: 1; }
+.analysis-sidebar { display: grid; min-width: 0; gap: 1rem; align-content: start; }
+
+@media (min-width: 62rem) {
+  .analysis-home { grid-template-columns: minmax(0, 1fr) minmax(17rem, 28%); align-items: start; }
+  .analysis-home .analysis-panel { max-width: none; }
 }
