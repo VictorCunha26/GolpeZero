@@ -25,12 +25,14 @@ export function RecentSenders({ open }: { open: () => void }) {
   const entries = useSenderEntries();
   return <aside className="card examples-panel history-panel" aria-labelledby="recent-senders">
     <h2 id="recent-senders">Histórico de remetentes</h2>
+    <div className="support-body">
     {entries.length > 0 ? <ul className="example-list">
       {entries.slice(0, 3).map(entry => <li className="history-entry" key={entry.id}>
         <div><strong>{entry.label}</strong><p className="muted small">{entry.count} {entry.count === 1 ? "registro" : "registros"}</p></div>
       </li>)}
     </ul> : <p className="muted small">Nenhum remetente registrado.</p>}
     <button className="secondary" type="button" onClick={open}>Ver histórico <Icon name="arrow" size={18} /></button>
+    </div>
   </aside>;
 }
 

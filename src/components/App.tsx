@@ -295,7 +295,8 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
         {screen === 0 && demoMode && <aside className="card examples-panel" aria-label="Exemplos de demonstração">
           <details className="demo" open>
             <summary>Experimentar exemplos</summary>
-            <p className="muted small">Demonstração com respostas prontas.</p>
+            <div className="support-body">
+              <p className="muted small">Resultados de demonstração.</p>
             <ul className="example-list">
               {demos.map(demo => <li key={demo.id}>
                 <button className="example-option" type="button" disabled={busy || offline}
@@ -308,6 +309,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                 </button>
               </li>)}
             </ul>
+            </div>
           </details>
         </aside>}
       </div>
