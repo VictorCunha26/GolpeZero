@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   }
   const mode = form.get("mode");
   const content = form.get("content");
-  const key = process.env.OPENAI_API_KEY?.trim();
+  const key = process.env.GEMINI_API_KEY?.trim();
   if (mode === "demo") {
     if (key) return fail("Use o formulário para analisar seu conteúdo.", 409);
     const sample = demos.find(item => item.id === content);
@@ -90,6 +90,7 @@ export async function POST(request: Request) {
     return fail("Escolha uma mensagem, um link ou uma imagem.");
   }
   if (!key) return fail("A análise com inteligência artificial ainda não está disponível. Experimente um exemplo da demonstração.", 503);
+  if (request.headers.get("x-content-anonymized") !== "true") return fail("Confirme que o conteúdo não contém dados pessoais, confidenciais ou sensíveis.");
   try {
     const analysis = await runAnalysis(input, key, request.signal, started);
     return Response.json({ analysis, demo: false }, { headers });

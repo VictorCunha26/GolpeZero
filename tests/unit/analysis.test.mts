@@ -12,7 +12,7 @@ import { analysisSchema } from "../../src/lib/schema.ts";
 const sample = demos[0].analysis;
 const message = { mode: "message", value: "Mensagem de teste." } as const;
 const signal = new AbortController().signal;
-const reply = (content: string) => Response.json({ choices: [{ finish_reason: "stop", message: { content } }] });
+const reply = (content: string) => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: content }] } }] });
 
 test("valida endereços HTTP e HTTPS sem buscar o destino", () => {
   for (const link of ["https://exemplo.com", "http://exemplo.com/?a=1"]) assert.equal(validLink(link), true);
@@ -49,13 +49,15 @@ test("envia as três modalidades somente para o endpoint fixo", async () => {
   for (const mode of ["message", "link", "image"] as const) {
     const input = mode === "image" ? { mode, image: Buffer.from("synthetic") } : { mode, value: "https://exemplo.invalid" };
     const result = await analyze(input, "test-secret", signal, async (url, init) => {
-      assert.equal(url, "https://api.openai.com/v1/chat/completions");
+      assert.match(String(url), /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-[a-z0-9.-]+:generateContent$/);
+      assert.equal(new Headers(init?.headers).get("x-goog-api-key"), "test-secret");
       assert.equal(init?.redirect, "error");
       const body = JSON.parse(String(init?.body));
-      assert.equal(body.store, false);
-      assert.equal(body.response_format.json_schema.strict, true);
-      assert.equal(body.messages[1].content[0].type, "text");
-      assert.equal(body.messages[1].content[1]?.type, mode === "image" ? "image_url" : undefined);
+      assert.equal(body.generationConfig.candidateCount, 1);
+      assert.equal(body.generationConfig.responseMimeType, "application/json");
+      assert.equal(body.generationConfig.responseJsonSchema.additionalProperties, false);
+      assert.equal(typeof body.contents[0].parts[0].text, "string");
+      assert.equal(body.contents[0].parts[1]?.inlineData?.mimeType, mode === "image" ? "image/jpeg" : undefined);
       assert.equal(body.tools, undefined);
       return reply(JSON.stringify(sample));
     });

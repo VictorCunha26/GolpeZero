@@ -36,7 +36,7 @@ async function audit(page) {
 before(async () => {
   if (!process.env.TEST_BASE_URL) {
     server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3077"], {
-      env: { ...process.env, OPENAI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" }, stdio: "ignore"
+      env: { ...process.env, GEMINI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" }, stdio: "ignore"
     });
   }
   for (let i = 0; i < 100; i++) {
@@ -351,7 +351,7 @@ test("health público expõe somente status, dependências e versão", async () 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   const health = await response.json();
-  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "version"]);
+  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "telemetryConfigured", "version"]);
   assert.equal(typeof health.database, "boolean");
   assert.equal(health.ai, false);
   assert.equal(health.status, "degraded");

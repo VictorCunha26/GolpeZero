@@ -320,3 +320,6 @@ body::before {
   .site { --glass-control: #20314b; }
 }
 .top { position: relative; z-index: 1; }
+
+.privacy-confirmation { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: .75rem 0 0; }
+.privacy-confirmation input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--lime); }
