@@ -1,16 +1,19 @@
 import { safeSteps } from "../lib/guidance";
-import type { Analysis } from "../lib/schema";
+import type { Analysis, enrichedAnalysisSchema } from "../lib/schema";
 import Icon from "./Icon";
+import type { z } from "zod";
+type ResultAnalysis = Analysis | z.infer<typeof enrichedAnalysisSchema>;
 import Speech from "./Speech";
 
 const riskLabels = { baixo: "RISCO BAIXO", atencao: "ATENÇÃO", alto: "RISCO ALTO" };
 const uncertainty = "Esta análise não confirma com certeza se é golpe.";
 
-export function RiskResult({ data, demo, easy, guide, restart }: { data: Analysis; demo: boolean; easy: boolean; guide: () => void; restart: () => void }) {
+export function RiskResult({ data, demo, easy, guide, restart }: { data: ResultAnalysis; demo: boolean; easy: boolean; guide: () => void; restart: () => void }) {
   const spoken = [riskLabels[data.risk], data.summary, ...data.signals, ...(easy ? [] : [data.explanation]), uncertainty].join(" ");
   return <div className="card result-card">
     {demo && <p className="demo-label">Resultado de demonstração</p>}
     <span className={`risk ${data.risk}`}><Icon name={data.risk === "baixo" ? "shield" : "alert"} />{riskLabels[data.risk]}</span>
+    {"score" in data && <p className="muted small">Pontuação de triagem: {data.score}/100 (não é uma probabilidade de fraude).</p>}
     <p className="result-summary">{data.summary}</p>
     <div className="divider" />
     <h2>Por que apareceu esse resultado?</h2>
@@ -24,7 +27,7 @@ export function RiskResult({ data, demo, easy, guide, restart }: { data: Analysi
 }
 
 export function NextSteps({ data, easy, index, setIndex, back, restart, demo }: {
-  data: Analysis; easy: boolean; index: number; setIndex: (index: number) => void;
+  data: ResultAnalysis; easy: boolean; index: number; setIndex: (index: number) => void;
   back: () => void; restart: () => void; demo: boolean;
 }) {
   const steps = safeSteps(data.next_steps);

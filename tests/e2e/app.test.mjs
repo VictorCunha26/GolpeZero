@@ -36,7 +36,7 @@ async function audit(page) {
 before(async () => {
   if (!process.env.TEST_BASE_URL) {
     server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3077"], {
-      env: { ...process.env, OPENAI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" }, stdio: "ignore"
+      env: { ...process.env, GEMINI_API_KEY: "", NEXT_TELEMETRY_DISABLED: "1" }, stdio: "ignore"
     });
   }
   for (let i = 0; i < 100; i++) {
@@ -320,9 +320,26 @@ test("health público expõe somente status, dependências e versão", async () 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   const health = await response.json();
-  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "version"]);
+  assert.deepEqual(Object.keys(health).sort(), ["ai", "database", "status", "telemetryConfigured", "version"]);
   assert.equal(typeof health.database, "boolean");
   assert.equal(health.ai, false);
+  assert.equal(health.telemetryConfigured, false);
   assert.equal(health.status, "degraded");
   assert.match(health.version, /^\d+\.\d+\.\d+$/);
 });
+
+test("modo resgate acessível antes do tutorial e com checklist específico", () => pageFor({ viewport: { width: 390, height: 844 } }, async page => {
+  await page.goto(base);
+  await button(page, "Já caí no golpe").click();
+  await visible(page.getByRole("heading", { name: "Já caí no golpe" }));
+  await button(page, "Fiz um Pix para um golpista").click();
+  await visible(page.getByText("Solicite a devolução pelo MED", { exact: false }).first());
+  await page.getByRole("checkbox").first().check();
+  await visible(page.getByText("1 de 7 passos concluídos"));
+  await audit(page);
+  await button(page, "Escolher outro tipo de golpe").click();
+  await button(page, "Paguei com cartão ou boleto").click();
+  assert.equal(await page.getByText("Solicite a devolução pelo MED", { exact: false }).count(), 0);
+  await button(page, "Voltar para análise").click();
+  await visible(page.getByRole("heading", { name: "Analisar", exact: true }));
+}));

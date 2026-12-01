@@ -8,6 +8,7 @@ import Icon from "./Icon";
 import Upload from "./Upload";
 import Tutorial from "./Tutorial";
 import Chat from "./Chat";
+import Rescue from "./Rescue";
 import { NextSteps, RiskResult } from "./Result";
 
 const modes = [
@@ -18,7 +19,7 @@ type Result = ReturnType<typeof responseSchema.parse>;
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 export default function App({ demoMode, production }: { demoMode: boolean; production: boolean }) {
-  const [view, setView] = useState<"tutorial" | "analyze" | "chat">("tutorial");
+  const [view, setView] = useState<"tutorial" | "analyze" | "chat" | "rescue">("tutorial");
   const [menuOpen, setMenuOpen] = useState(false);
   const [screen, setScreen] = useState(0);
   const [easy, setEasy] = useState(false);
@@ -28,6 +29,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [index, setIndex] = useState(0);
+  const [anonymous, setAnonymous] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState<{ demo?: string } | null>(null);
@@ -75,6 +77,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   useEffect(() => { if (busy) cancellation.current?.focus(); }, [busy]);
 
   function setTab(id: Mode) {
+    setAnonymous(false);
     setMode(id);
     setError("");
     setRetry(null);
@@ -100,7 +103,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
   }
 
   function restart() {
-    setMessage(""); setLink(""); setFile(null); setMode("message"); setResult(null);
+    setAnonymous(false); setMessage(""); setLink(""); setFile(null); setMode("message"); setResult(null);
     setError(""); setRetry(null); setIndex(0); setScreen(0);
   }
 
@@ -110,7 +113,10 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     setView("analyze");
   }
 
-  function navigate(next: "tutorial" | "analyze" | "chat") {
+  function navigate(next: "tutorial" | "analyze" | "chat" | "rescue") {
+    request.current?.abort();
+    request.current = null;
+    setBusy(false);
     setView(next);
     setMenuOpen(false);
     if (next === "analyze") setScreen(0);
@@ -127,6 +133,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       document.getElementById(`field-${mode}`)?.focus();
       return;
     }
+    if (!demo && !demoMode && !anonymous) { setError("Confirme que o conteúdo não contém dados pessoais, confidenciais ou sensíveis."); return; }
     const form = new FormData();
     form.set("mode", demo ? "demo" : mode);
     form.set("content", demo ?? value ?? "");
@@ -135,7 +142,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     const timeout = AbortSignal.timeout(32_000);
     setBusy(true);
     try {
-      const response = await fetch("/api/analyze", { method: "POST", body: form, signal: AbortSignal.any([controller.signal, timeout]), cache: "no-store" });
+      const response = await fetch("/api/analyze", { method: "POST", body: form, headers: anonymous ? { "X-Content-Anonymized": "true" } : undefined, signal: AbortSignal.any([controller.signal, timeout]), cache: "no-store" });
       const payload = await response.json().catch(() => null);
       if (controller.signal.aborted) return;
       if (!response.ok) {
@@ -145,7 +152,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       const parsed = responseSchema.safeParse(payload);
       if (!parsed.success || parsed.data.demo !== Boolean(demo)) throw new Error("Não recebemos uma resposta completa. Tente novamente.");
       setResult(parsed.data);
-      setMessage(""); setLink(""); setFile(null);
+      setAnonymous(false); setMessage(""); setLink(""); setFile(null);
       setScreen(1);
     } catch (problem) {
       if (!controller.signal.aborted) {
@@ -182,6 +189,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       <div className="wrap flex items-center justify-between gap-3 top-inner">
         <button className="brand brand-button" type="button" onClick={startApp} aria-label="GolpeZero, ir para análise"><img src="/brand/shield.png" width="44" height="44" alt="" /><span>Golpe<span>Zero</span></span></button>
         <div className="top-actions">
+          {view !== "rescue" && <button className="rescue-entry" type="button" onClick={() => navigate("rescue")}><Icon name="alert" size={18}/> Já caí no golpe</button>}
           {view !== "tutorial" && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
             <span>Menu</span><span aria-hidden="true" className={menuOpen ? "menu-icon open" : "menu-icon"}><i /><i /><i /></span>
           </button>}
@@ -200,7 +208,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
       </div>
     </header>
     <main className="wrap main" id="main" tabIndex={-1}>
-      {view === "tutorial" ? <Tutorial onStart={startApp} /> : view === "chat" ? <Chat onAnalyze={() => navigate("analyze")} /> : <>
+      {view === "tutorial" ? <Tutorial onStart={startApp} /> : view === "chat" ? <Chat onAnalyze={() => navigate("analyze")} /> : view === "rescue" ? <Rescue onBack={() => navigate("analyze")} /> : <>
       {screen !== 0 && <nav aria-label="Etapas da análise">
         <ol className="progress">
           {stages.map((stage, i) => <li key={stage} aria-current={i === screen ? "step" : undefined} className={i < screen ? "done" : ""}>
@@ -214,6 +222,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
           <h1 ref={heading} tabIndex={-1}>{screen === 0 ? "Analisar" : screen === 1 ? "Veja o que encontramos" : "O que fazer agora?"}</h1>
           {screen === 0 && <>
 
+            <p className="analysis-status" role="status">{demoMode ? "Modo demonstração — análise real ainda não configurada" : "Análise com IA habilitada — mensagens, links e imagens"}</p>
             <form className="form-card" onSubmit={handleForm} noValidate aria-busy={busy}>
               <fieldset disabled={busy}>
                 <legend className="sr-only">Tipo de conteúdo</legend>
@@ -223,22 +232,26 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
                 {modes.map(({ id }) => <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={mode !== id}>
                   {mode === id && (id === "message" ? <>
                     <label className="sr-only" htmlFor="field-message">Cole ou digite a mensagem</label>
-                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Cole ou digite a mensagem" />
+                    <textarea id="field-message" maxLength={MAX_TEXT} value={message} onChange={event => { setAnonymous(false); setMessage(event.target.value); setError(""); setRetry(null); }} placeholder="Cole ou digite a mensagem" />
                     {message.length >= MAX_TEXT - 500 && <p className="muted small">{message.length} de {MAX_TEXT} caracteres</p>}
                   </> : id === "link" ? <>
                     <label className="sr-only" htmlFor="field-link">Cole o link</label>
-                    <input id="field-link" type="url" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={MAX_LINK} aria-describedby="link-help" placeholder="Cole o link completo" value={link} onChange={event => { setLink(event.target.value); setError(""); setRetry(null); }} />
+                    <input id="field-link" type="url" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={MAX_LINK} aria-describedby="link-help" placeholder="Cole o link completo" value={link} onChange={event => { setAnonymous(false); setLink(event.target.value); setError(""); setRetry(null); }} />
                     <p className="muted small" id="link-help">O site não será aberto.</p>
-                  </> : <Upload file={file} onFile={setFile} report={text => { setError(text); setRetry(null); }} />)}
+                  </> : <Upload file={file} onFile={next => { setAnonymous(false); setFile(next); }} report={text => { setError(text); setRetry(null); }} />)}
                 </div>)}
                 {((mode === "message" && message) || (mode === "link" && link)) && <button type="button" className="text-button clear" onClick={clear}>Limpar {mode === "message" ? "mensagem" : "link"}</button>}
               </fieldset>
+              {!demoMode && <div className="gemini-privacy">
+                <p>Plano gratuito do Gemini: o Google pode usar o conteúdo para melhorar seus serviços. Não envie dados pessoais, confidenciais ou sensíveis; remova-os do texto, link e imagem antes de enviar.</p>
+                <label><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} disabled={busy} /> Confirmo que o conteúdo é público, fictício ou completamente anonimizado e não contém dados pessoais, confidenciais ou sensíveis.</label>
+              </div>}
               <div className="feedback" role="alert">{error}</div>
               <div>{busy && <p className="loading">Estamos analisando. Isso pode levar alguns segundos.</p>}</div>
               <button ref={analysisButton} aria-disabled={busy || offline} className="primary analyze-submit" type="submit"><Icon name="search" />{retry ? "Tentar novamente" : "Analisar possível golpe"}<Icon name="arrow" /></button>
               {busy && <button ref={cancellation} className="text-button center" type="button" onClick={cancel}>Cancelar análise</button>}
               <p className="privacy-note"><Icon name="lock" size={17} /> <span>Evite enviar senhas, códigos e dados bancários.</span></p>
-              {!demoMode && <p className="provider-note">O conteúdo será enviado à OpenAI para análise. <a href="#privacidade" onClick={() => {
+              {!demoMode && <p className="provider-note">O conteúdo será enviado ao Gemini para análise. <a href="#privacidade" onClick={() => {
                 const notice = document.getElementById("privacidade") as HTMLDetailsElement | null;
                 if (notice) { notice.open = true; notice.querySelector("summary")?.focus(); }
               }}>Veja como seus dados são usados</a>.</p>}
@@ -260,7 +273,7 @@ export default function App({ demoMode, production }: { demoMode: boolean; produ
     <footer className="wrap bottom">
       <details id="privacidade" className="privacy">
         <summary><Icon name="lock" size={18} /> Privacidade</summary>
-        <p>Na análise real, enviamos o conteúdo que você escolheu à OpenAI, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico de análises. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. O provedor pode manter dados conforme suas regras de uso. Se possível, esconda CPF, senhas, códigos e dados bancários antes de enviar.</p>
+        <p>Na análise real, enviamos o conteúdo que você escolheu ao Gemini, que processa a mensagem, o endereço ou a imagem. O GolpeZero não tem conta nem histórico pessoal de análises. Quando a telemetria está configurada, registramos métricas operacionais e uma impressão digital protegida do conteúdo, sem guardar a mensagem, o endereço ou a imagem original. A conclusão do tutorial fica salva no seu navegador; as mensagens do chat de exemplo não são enviadas nem salvas. Na modalidade gratuita, o Google pode utilizar entradas e respostas para melhorar serviços, inclusive com revisão humana. Envie apenas material público, fictício ou completamente anonimizado. Não envie informações pessoais, confidenciais ou sensíveis.</p>
       </details>
       {install && <button className="secondary" type="button" onClick={async () => {
         try { await install.prompt(); await install.userChoice; } finally { setInstall(null); }

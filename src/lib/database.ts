@@ -15,7 +15,7 @@ type AnalysisEvent = {
   score: number;
   signals_count: number;
   duration_ms: number;
-  provider: "openai";
+  provider: "gemini";
   input_hash: string;
 };
 
@@ -53,6 +53,7 @@ export function database(env = process.env, send = fetch) {
   }
 
   return {
+    configured,
     async entities(signal?: AbortSignal): Promise<Entity[]> {
       const rows = await request("official_entities?select=name,category,official_domains&limit=200", signal);
       const parsed = z.array(entitySchema).safeParse(rows);

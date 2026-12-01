@@ -15,14 +15,14 @@ Abra `http://localhost:3000`. Para validar a instalação e o modo sem internet,
 
 ## Configurar análise real
 
-Copie `.env.example` para `.env.local` e preencha `OPENAI_API_KEY` com uma chave válida. O modelo padrão é `gpt-4.1-mini`. Se configurar `OPENAI_MODEL`, escolha um modelo que aceite imagens e Structured Outputs via Chat Completions. A variável é lida somente no servidor.
+Copie `.env.example` para `.env.local` e preencha `GEMINI_API_KEY` com uma chave válida. O modelo padrão é `gemini-3.1-flash-lite`. Se configurar `GEMINI_MODEL`, escolha um modelo que aceite imagens e Structured Outputs via generateContent. A variável é lida somente no servidor.
 
 - Mensagens: até 5.000 caracteres.
 - Endereços: HTTP ou HTTPS, até 2.048 caracteres. O endereço é enviado ao modelo como texto.
 - Capturas: JPG, PNG ou WebP, até 4 MB e 20 megapixels. O servidor decodifica a imagem e envia uma cópia reduzida e sem metadados para análise. Imagens animadas são recusadas.
 - A aplicação valida o resultado antes de mostrá-lo. Os próximos passos são selecionados de um catálogo em português. Nenhum percentual é exibido.
 
-[Guia de respostas estruturadas da OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat)
+[Guia de respostas estruturadas do Gemini](https://ai.google.dev/gemini-api/docs/structured-output)
 
 ## Demonstração
 
@@ -54,15 +54,15 @@ Os testes usam respostas sintéticas na simulação do provedor, fixtures reais 
 
 ## Publicar na Vercel
 
-Importe o repositório ou execute `vercel` a partir da pasta do app. Use o preset **Next.js**, Node 24 e as configurações padrão de build. Configure `OPENAI_API_KEY` nas variáveis do projeto e faça um novo deploy. No celular, abra o endereço HTTPS, teste uma análise de cada tipo e instale o app pelo menu do navegador quando esse recurso estiver disponível. No Safari do iPhone, use **Compartilhar → Adicionar à Tela de Início**.
+Importe o repositório ou execute `vercel` a partir da pasta do app. Use o preset **Next.js**, Node 24 e as configurações padrão de build. Configure `GEMINI_API_KEY` nas variáveis do projeto e faça um novo deploy. No celular, abra o endereço HTTPS, teste uma análise de cada tipo e instale o app pelo menu do navegador quando esse recurso estiver disponível. No Safari do iPhone, use **Compartilhar → Adicionar à Tela de Início**.
 
 O limite é de 12 requisições por minuto por origem estimada e por instância. Ele protege a demonstração e é reiniciado quando a função é reciclada. Para uso público com credenciais pagas, configure também orçamento do provedor e limite no perímetro da Vercel.
 
 ## Privacidade
 
-As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Fácil fica no armazenamento da sessão. As mensagens do chat de exemplo não são persistidas. A análise real transmite conteúdo à OpenAI usando `store: false`. A retenção do provedor segue a política aplicável à conta. O modo offline guarda somente a página estática que informa a falta de internet.
+As entradas existem na memória durante o uso e são apagadas da interface depois de um resultado bem-sucedido. O GolpeZero não tem contas nem histórico para o usuário. Quando o Supabase está configurado, o backend pode guardar metadados operacionais e um hash protegido do conteúdo. A conclusão do tutorial fica salva localmente no navegador. A preferência do Modo Fácil fica no armazenamento da sessão. As mensagens do chat de exemplo não são persistidas. A análise real transmite conteúdo ao Gemini. No plano gratuito, o Google pode usar entradas e saídas para melhorar seus serviços e revisores humanos podem acessá-las. Use apenas material público, sintético ou completamente anonimizado, sem dados pessoais, confidenciais ou sensíveis. O modo offline guarda somente a página estática que informa a falta de internet.
 
-[Controles e retenção de dados da API da OpenAI](https://developers.openai.com/api/docs/guides/your-data)
+[Controles e retenção de dados da API do Gemini](https://ai.google.dev/gemini-api/terms)
 
 ## Resultados verificados em 26 de novembro de 2026
 
@@ -70,7 +70,7 @@ As entradas existem na memória durante o uso e são apagadas da interface depoi
 - 7 testes unitários e 10 testes de navegador. Incluem o tutorial inicial, interação com o chat de exemplo, os quatro exemplos de análise, envio pelos três formatos, validação, falhas e cancelamento, teclado, toque a 320 px, ampliação simulada de 200%, auditoria automatizada axe nas telas, áudio simulado, manifesto e navegação offline.
 - Verificação com chave fictícia confirmou sua ausência no HTML e em 11 arquivos públicos de build.
 - A publicação HTTPS em [golpezero.vercel.app](https://golpezero.vercel.app) está ativa em modo demonstração. O teste público em viewport móvel percorreu o exemplo de Pix, conferiu a resposta da API, os passos do Modo Fácil, o manifesto e o registro do service worker.
-- A integração multimodal foi testada com respostas simuladas. A verificação com a OpenAI depende de uma chave válida. Leitor de tela real, áudio no dispositivo, instalação em telefone físico e sessão com uma pessoa de primeira viagem ainda precisam de validação manual.
+- A integração multimodal foi testada com respostas simuladas. A verificação com o Gemini depende de uma chave válida. Leitor de tela real, áudio no dispositivo, instalação em telefone físico e sessão com uma pessoa de primeira viagem ainda precisam de validação manual.
 
 ## Visão original
 

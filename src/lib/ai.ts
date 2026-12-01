@@ -36,23 +36,28 @@ export class ProviderError extends Error {
 }
 
 export async function analyze(input: Input, key: string, signal: AbortSignal, send = fetch, evidence: Evidence[] = []) {
-  const content = input.mode === "image"
-    ? [{ type: "text", text: "Analise esta captura de tela." },
-       { type: "image_url", image_url: { url: "data:image/jpeg;base64," + input.image.toString("base64"), detail: "high" } }]
-    : [{ type: "text", text: JSON.stringify({ tipo: input.mode === "link" ? "Endereço, somente como texto" : "Mensagem", dados_nao_confiaveis: sanitizeForProvider(input.value, input.mode) }) }];
+  const parts = input.mode === "image"
+    ? [{ text: "Analise esta captura de tela anonimizada." },
+       { inlineData: { mimeType: "image/jpeg", data: input.image.toString("base64") } }]
+    : [{ text: JSON.stringify({ tipo: input.mode === "link" ? "Endereço, somente como texto" : "Mensagem", dados_nao_confiaveis: sanitizeForProvider(input.value, input.mode) }) }];
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+  if (!/^gemini-[a-z0-9.-]+$/.test(model)) throw new ProviderError(503);
   const body = JSON.stringify({
-    model: process.env.OPENAI_MODEL?.trim() || "gpt-4.1-mini", store: false, max_completion_tokens: 800,
-    messages: [{ role: "system", content: evidence.length
+    systemInstruction: { parts: [{ text: evidence.length
       ? prompt + "\nSinais das regras locais, fornecidos pelo servidor. Explique apenas o que os dados sustentam.\n" +
         JSON.stringify(evidence.map(({ id, description }) => ({ id, description })))
-      : prompt }, { role: "user", content }],
-    response_format: { type: "json_schema", json_schema: { name: "golpezero", strict: true, schema } }
+      : prompt }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      candidateCount: 1, maxOutputTokens: 1000,
+      responseMimeType: "application/json", responseJsonSchema: schema
+    }
   });
   const timeout = AbortSignal.timeout(20_000);
   const combined = AbortSignal.any([signal, timeout]);
   try {
-    const request = () => send("https://api.openai.com/v1/chat/completions", {
-      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    const request = () => send("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
       body, signal: combined, redirect: "error", cache: "no-store"
     });
     let response = await request();
@@ -65,11 +70,11 @@ export async function analyze(input: Input, key: string, signal: AbortSignal, se
       throw new ProviderError(response.status === 429 ? 429 : 503);
     }
     const json = await response.json();
-    const choice = json?.choices?.[0];
-    if (choice?.finish_reason !== "stop" || choice.message?.refusal || typeof choice.message?.content !== "string") {
-      throw new ProviderError(502);
-    }
-    const parsed = analysisSchema.parse(JSON.parse(choice.message.content));
+    const choice = json?.candidates?.[0];
+    if (choice?.finishReason !== "STOP" || !Array.isArray(choice.content?.parts)) throw new ProviderError(502);
+    const output = choice.content.parts.filter((part: { thought?: boolean; text?: unknown }) => !part.thought && typeof part.text === "string")
+      .map((part: { text: string }) => part.text).join("");
+    const parsed = analysisSchema.parse(JSON.parse(output));
     return analysisSchema.parse({
       ...parsed, summary: sanitizeText(parsed.summary).slice(0, 240),
       explanation: sanitizeText(parsed.explanation).slice(0, 280),

@@ -46,7 +46,7 @@ export async function runAnalysis(input: Input, key: string, signal: AbortSignal
     if (deps.hashKey.length >= 32 && !signal.aborted) {
       telemetry = await deps.db.insert({
         input_type: input.mode, risk: result.risk, score: result.score, signals_count: result.evidence.length,
-        duration_ms: ms(started), provider: "openai",
+        duration_ms: ms(started), provider: "gemini",
         input_hash: inputHash(input.mode, input.mode === "image" ? input.image : input.value, deps.hashKey)
       }, signal) ? "stored" : "unavailable";
     }
@@ -56,6 +56,6 @@ export async function runAnalysis(input: Input, key: string, signal: AbortSignal
     throw error;
   } finally {
     deps.log({ event: "analysis", input_type: input.mode, duration_ms: ms(started), rules_ms: rulesMs,
-      llm_ms: llmMs, score, risk, provider: "openai", status, telemetry });
+      llm_ms: llmMs, score, risk, provider: "gemini", status, telemetry });
   }
 }

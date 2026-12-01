@@ -11,7 +11,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/unit/*.test.mts",
-    "test:e2e": "node --test tests/e2e/*.test.mjs"
+    "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "check:config": "node --env-file-if-exists=.env.local scripts/check-config.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

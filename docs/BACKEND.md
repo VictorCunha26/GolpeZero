@@ -2,7 +2,7 @@
 
 ## Pipeline
 
-`POST /api/analyze` valida tipo, tamanho e arquivo. Regras contextuais analisam a mensagem em memória. O analisador de URL só examina os componentes do endereço. O parser Pix valida TLV, moeda, país e CRC sem resolver a chave ou abrir endereços. Em seguida, o backend envia entradas textuais com mascaramento e screenshots redimensionadas sem metadados à OpenAI. O modelo recebe os dados como conteúdo não confiável e usa Structured Outputs sem ferramentas. O resultado funde as evidências locais e o retorno validado do modelo.
+`POST /api/analyze` valida tipo, tamanho e arquivo. Regras contextuais analisam a mensagem em memória. O analisador de URL só examina os componentes do endereço. O parser Pix valida TLV, moeda, país e CRC sem resolver a chave ou abrir endereços. Em seguida, o backend envia entradas textuais com mascaramento e screenshots redimensionadas sem metadados ao Gemini. O modelo recebe os dados como conteúdo não confiável e usa Structured Outputs sem ferramentas. O resultado funde as evidências locais e o retorno validado do modelo.
 
 - `analysis.score` vai de 0 a 100. As faixas são 0–29 (baixo), 30–59 (atenção) e 60–100 (alto). O resultado usa o maior valor entre o total determinístico limitado a 100 e o piso da faixa da IA. É uma pontuação de triagem.
 - `analysis.evidence` contém `id`, `category`, `label`, `description`, `weight` e `source` (`rule`, `url`, `pix` ou `ai`). Sinais da IA têm peso zero porque a contribuição do modelo entra pelo piso. A lista legada de até cinco sinais continua disponível para a interface.
@@ -31,16 +31,16 @@ Os logs estruturados registram tipo de entrada, faixa de risco, score, tempos to
 
 1. Em um projeto Supabase com Data API habilitada, aplique a migração pelo SQL Editor ou por `supabase db push` com o projeto vinculado.
 2. Na Vercel, configure as variáveis abaixo no ambiente de destino como variáveis de servidor e publique um novo build.
-3. Consulte `GET /api/health`. `ai` indica se a chave está configurada. `database` indica se o catálogo semeado pode ser consultado. `status` é `ok` quando as duas condições são satisfeitas. O health não valida uma chamada paga nem grava um evento.
+3. Consulte `GET /api/health`. `ai` indica se a chave está configurada. `database` indica se o catálogo semeado pode ser consultado. `status` é `ok` quando as duas condições são satisfeitas e a configuração de telemetria está presente. `telemetryConfigured` indica presença da URL, chave e segredo de hash; não comprova uma inserção. O health não valida uma chamada paga nem grava um evento.
 4. Envie uma mensagem sintética, confira o score e as evidências de `/api/analyze` e verifique no Supabase que o evento contém apenas os campos operacionais.
 
 | Variável | Uso |
 | --- | --- |
-| `OPENAI_API_KEY` | Necessária para análise de conteúdo próprio |
-| `OPENAI_MODEL` | Opcional. Padrão `gpt-4.1-mini` |
+| `GEMINI_API_KEY` | Necessária para análise de conteúdo próprio |
+| `GEMINI_MODEL` | Opcional. Padrão `gemini-3.1-flash-lite` |
 | `SUPABASE_URL` | URL HTTPS do projeto, necessária para ativar o banco |
 | `SUPABASE_SECRET_KEY` | Chave secreta de servidor da Data API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Alternativa legada à chave secreta |
 | `ANALYSIS_HASH_KEY` | Segredo aleatório com pelo menos 32 caracteres para ativar a gravação de eventos |
 
-Os únicos serviços integrados são OpenAI e Supabase. O código não consulta RDAP, Google Safe Browsing ou URLhaus. O controle de requisições existente continua em memória por instância.
+Os únicos serviços integrados são Gemini e Supabase. O código não consulta RDAP, Google Safe Browsing ou URLhaus. O controle de requisições existente continua em memória por instância.
