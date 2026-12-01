@@ -111,8 +111,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
 }
-.provider-note { margin-top: .3rem; text-align: start; font-size: .81em; color: var(--muted); }
-.provider-note button { color: var(--lime); text-decoration: underline; text-underline-offset: .19em; }
 .brand-button { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; }
 .top-actions { position: relative; display: flex; align-items: center; gap: .65rem; }
 .menu-toggle { min-height: 3rem; display: inline-flex; align-items: center; gap: .65rem; border: 1px solid var(--border); border-radius: .75rem; padding: .5rem .85rem; background: #101a39; color: var(--white); font: inherit; font-size: .92em; font-weight: 700; }
@@ -187,7 +185,6 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 .menu-privacy { border-top: 1px solid var(--border); padding: 0 .7rem; }
 .menu-privacy summary { color: var(--white); }
 .menu-privacy p { width: min(28rem, calc(100vw - 4.5rem)); padding-bottom: .7rem; }
-.provider-note button { min-height: 3rem; }
 
 @media (max-width: 32rem) {
   .top-inner { position: relative; }
@@ -293,19 +290,18 @@ body::before {
   box-shadow: var(--glass-sheen);
 }
 .secondary, .text-button, .tabs button, .example-option, .mode-toggle,
-.menu-toggle, .site-menu button, .provider-note button {
+.menu-toggle, .site-menu button {
   background: linear-gradient(145deg, rgb(183 221 255 / .14), transparent), var(--glass-control);
   border-color: var(--glass-line);
   box-shadow: var(--glass-sheen);
 }
-.provider-note button { border-radius: .6rem; padding-inline: .4rem; }
 .text-button { padding-inline: .55rem; }
 .tabs [aria-selected="true"] {
   background: linear-gradient(145deg, rgb(200 251 39 / .15), transparent), #1c2c30;
   border-color: var(--lime);
 }
 .secondary:hover, .text-button:hover, .tabs button:hover, .example-option:hover:not(:disabled),
-.mode-toggle:hover, .menu-toggle:hover, .site-menu button:hover, .provider-note button:hover {
+.mode-toggle:hover, .menu-toggle:hover, .site-menu button:hover {
   background-color: #263b59;
 }
 .primary {
@@ -320,6 +316,3 @@ body::before {
   .site { --glass-control: #20314b; }
 }
 .top { position: relative; z-index: 1; }
-
-.privacy-confirmation { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: .75rem 0 0; }
-.privacy-confirmation input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--lime); }

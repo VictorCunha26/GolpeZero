@@ -90,7 +90,6 @@ export async function POST(request: Request) {
     return fail("Escolha uma mensagem, um link ou uma imagem.");
   }
   if (!key) return fail("A análise com inteligência artificial ainda não está disponível. Experimente um exemplo da demonstração.", 503);
-  if (request.headers.get("x-content-anonymized") !== "true") return fail("Confirme que o conteúdo não contém dados pessoais, confidenciais ou sensíveis.");
   try {
     const analysis = await runAnalysis(input, key, request.signal, started);
     return Response.json({ analysis, demo: false }, { headers });
