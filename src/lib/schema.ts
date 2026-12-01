@@ -22,7 +22,8 @@ export const evidenceSchema = z.strictObject({
 });
 export const enrichedAnalysisSchema = analysisSchema.extend({
   score: z.number().int().min(0).max(100),
-  evidence: z.array(evidenceSchema).max(32)
+  evidence: z.array(evidenceSchema).max(32),
+  checks: z.array(z.object({label: z.string().max(160), detail: z.string().max(400)})).max(20).optional()
 });
 export const responseSchema = z.strictObject({
   analysis: z.union([enrichedAnalysisSchema, analysisSchema]), demo: z.boolean()

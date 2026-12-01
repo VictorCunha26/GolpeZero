@@ -1,3 +1,5 @@
+import { extrairBoletos } from "./boleto.js";
+import { checkDomain, type Check } from "./domain-check.ts";
 import { analyze, ProviderError } from "./ai.ts";
 import { database } from "./database.ts";
 import { fuse } from "./fusion.ts";
@@ -22,25 +24,37 @@ export async function runAnalysis(input: Input, key: string, signal: AbortSignal
   let status = 200;
   try {
     const rules: Evidence[] = [];
+    const checks: Check[] = [];
     if (input.mode !== "image") {
       const ruleStarted = performance.now();
       const { value } = input;
       const candidates = input.mode === "message" ? pixCandidates(value) : [];
       if (input.mode === "message") {
+        for (const [index, boleto] of extrairBoletos(value).entries()) {
+          checks.push({label: `Boleto ${index+1} · ${boleto.status}`, detail: boleto.aviso});
+          if (!boleto.valido) rules.push({id:`boleto-invalid-${index}`,category:"payment",source:"rule",weight:30,label:"Linha digitável inconsistente",description:"A linha digitável apresenta inconsistência. Confira os números no documento original."});
+        }
         rules.push(...textEvidence(sanitizeText(value)), ...pixEvidence(candidates));
       }
       const links = input.mode === "link" ? [value] :
         [...value.matchAll(/https?:\/\/[^\s<>"']+/gi)].slice(0, 10).map(match => match[0].replace(/[),.!;]+$/, ""));
       if (links.length) {
         const entities = await deps.db.entities(signal);
-        for (const link of links) rules.push(...(inspectUrl(link, entities)?.evidence ?? []));
+        const uniqueLinks = [...new Set(links)].slice(0,3);
+        const results = await Promise.all(uniqueLinks.map(async link => {
+          const inspection = inspectUrl(link, entities);
+          if (!inspection) return { checks: [], evidence: [] };
+          const domain = await checkDomain(link, signal);
+          return { checks: domain.checks, evidence: [...inspection.evidence, ...domain.evidence] };
+        }));
+        for (const result of results) { rules.push(...result.evidence); checks.push(...result.checks); }
       }
       rulesMs = ms(ruleStarted);
     }
     const uniqueRules = [...new Map(rules.map(item => [item.id, item])).values()];
     const llmStarted = performance.now();
     const ai = await deps.provider(input, key, signal, undefined, uniqueRules).finally(() => { llmMs = ms(llmStarted); });
-    const result = enrichedAnalysisSchema.parse(fuse(uniqueRules, ai));
+    const result = enrichedAnalysisSchema.parse({ ...fuse(uniqueRules, ai), checks });
     score = result.score;
     risk = result.risk;
     if (deps.hashKey.length >= 32 && !signal.aborted) {

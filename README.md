@@ -79,3 +79,11 @@ A [proposta original do projeto](docs/VISAO-ORIGINAL.md) descreve funcionalidade
 ## Backend de detecção
 
 Consulte a [documentação do backend](docs/BACKEND.md) para entender pontuação, evidências, migração do Supabase, privacidade e validação de deploy.
+
+## Conferência de boletos e domínios
+
+No modo Mensagem, cole uma linha digitável de 47 ou 48 dígitos. São conferidos os dígitos dos campos e o geral, sem consulta de beneficiário, registro bancário ou vencimento. A conferência aparece junto ao resultado da análise. Estrutura válida não comprova autenticidade. A leitura de linhas dentro de imagens ainda depende de um fluxo de OCR específico, não implementado nesta versão Next.js.
+
+Links em mensagens ou no modo Link consultam o registro RDAP identificado pelo bootstrap da IANA e o Google Safe Browsing. O domínio registrável é identificado pela Public Suffix List. Configure SAFE_BROWSING_API_KEY na Vercel para reputação. Falhas e falta de configuração aparecem explicitamente. Safe Browsing permite uso não comercial, para uso comercial avaliar Web Risk. As consultas enviam o domínio ao provedor RDAP e a URL ao Google. A idade é do registro do domínio e não representa garantia de segurança. As consultas têm limite de quatro segundos e analisam até três URLs únicas por envio.
+
+Execute `npm run avaliar` para gerar `evaluation/resultado.json`. A base contém 20 mensagens sintéticas rotuladas e o relatório inclui matriz de confusão, precisão, sensibilidade, acurácia e cada erro. O limiar é 30, igual ao nível Atenção. Essa avaliação cobre só as regras locais, sem IA ou serviços externos.

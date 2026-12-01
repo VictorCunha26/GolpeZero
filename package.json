@@ -12,13 +12,15 @@
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/unit/*.test.mts",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
-    "check:config": "node --env-file-if-exists=.env.local scripts/check-config.mjs"
+    "check:config": "node --env-file-if-exists=.env.local scripts/check-config.mjs",
+    "avaliar": "node --experimental-strip-types scripts/avaliar.mts"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.5",
+    "tldts": "^7.6.4",
     "zod": "4.6.7"
   },
   "devDependencies": {

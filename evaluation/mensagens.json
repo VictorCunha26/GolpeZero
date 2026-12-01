@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "texto": "Oi mãe, troquei de número. Faz um pix urgente e não liga.",
+    "suspeita": true
+  },
+  {
+    "id": 2,
+    "texto": "Você ganhou um prêmio. Pagar taxa de liberação agora mesmo.",
+    "suspeita": true
+  },
+  {
+    "id": 3,
+    "texto": "Sua conta será bloqueada. Envie sua senha e token.",
+    "suspeita": true
+  },
+  {
+    "id": 4,
+    "texto": "Sou seu gerente. Confirme seus dados e faça um pix urgente.",
+    "suspeita": true
+  },
+  {
+    "id": 5,
+    "texto": "Correios: pagar taxa de entrega imediatamente.",
+    "suspeita": true
+  },
+  {
+    "id": 6,
+    "texto": "Lucro garantido! Ganhe R$ 500 e faça um depósito.",
+    "suspeita": true
+  },
+  {
+    "id": 7,
+    "texto": "Meu celular quebrou, número novo. Manda dinheiro.",
+    "suspeita": true
+  },
+  {
+    "id": 8,
+    "texto": "Parabéns, prêmio liberado mediante taxa de cadastro.",
+    "suspeita": true
+  },
+  {
+    "id": 9,
+    "texto": "Bom dia, nossa reunião começa às dez.",
+    "suspeita": false
+  },
+  {
+    "id": 10,
+    "texto": "O almoço está pronto.",
+    "suspeita": false
+  },
+  {
+    "id": 11,
+    "texto": "Segue a ata da reunião de ontem.",
+    "suspeita": false
+  },
+  {
+    "id": 12,
+    "texto": "Seu pedido foi entregue na portaria.",
+    "suspeita": false
+  },
+  {
+    "id": 13,
+    "texto": "Não compartilhe senha nem token com ninguém.",
+    "suspeita": false
+  },
+  {
+    "id": 14,
+    "texto": "O banco orienta a conferir o nome antes de fazer pix.",
+    "suspeita": false
+  },
+  {
+    "id": 15,
+    "texto": "Oi mãe, vou chegar mais tarde.",
+    "suspeita": false
+  },
+  {
+    "id": 16,
+    "texto": "A fatura está disponível no aplicativo oficial.",
+    "suspeita": false
+  },
+  {
+    "id": 17,
+    "texto": "A consulta foi confirmada para amanhã.",
+    "suspeita": false
+  },
+  {
+    "id": 18,
+    "texto": "Você pode revisar o documento até sexta?",
+    "suspeita": false
+  },
+  {
+    "id": 19,
+    "texto": "O boleto do condomínio está no aplicativo.",
+    "suspeita": false
+  },
+  {
+    "id": 20,
+    "texto": "Preciso que faça um pix do almoço de ontem.",
+    "suspeita": false
+  }
+]

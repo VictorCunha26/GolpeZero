@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { textEvidence, scoreEvidence, scoreRisk } from "../src/lib/risk-engine.ts";
+const base = JSON.parse(readFileSync(new URL("../evaluation/mensagens.json", import.meta.url), "utf8")) as {id:number;texto:string;suspeita:boolean}[];
+const resultados = base.map(c => { const score = scoreEvidence(textEvidence(c.texto)); return {...c, score, nivel:scoreRisk(score), previstaSuspeita:score >= 30}; });
+const vp = resultados.filter(r=>r.suspeita && r.previstaSuspeita).length;
+const vn = resultados.filter(r=>!r.suspeita && !r.previstaSuspeita).length;
+const fp = resultados.filter(r=>!r.suspeita && r.previstaSuspeita).length;
+const fn = resultados.filter(r=>r.suspeita && !r.previstaSuspeita).length;
+const ratio = (a:number,b:number) => b ? a/b : null;
+const report = {modo:"regras locais Next.js, sem IA",limite:"20 mensagens sintéticas para desenvolvimento, não estima desempenho real",total:base.length,vp,vn,fp,fn,precisao:ratio(vp,vp+fp),sensibilidade:ratio(vp,vp+fn),acuracia:ratio(vp+vn,base.length),resultados};
+writeFileSync(new URL("../evaluation/resultado.json",import.meta.url),JSON.stringify(report,null,2));
+console.log(JSON.stringify({...report,resultados:undefined},null,2));

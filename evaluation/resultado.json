@@ -1,0 +1,174 @@
+{
+  "modo": "regras locais Next.js, sem IA",
+  "limite": "20 mensagens sintéticas para desenvolvimento, não estima desempenho real",
+  "total": 20,
+  "vp": 4,
+  "vn": 10,
+  "fp": 2,
+  "fn": 4,
+  "precisao": 0.6666666666666666,
+  "sensibilidade": 0.5,
+  "acuracia": 0.7,
+  "resultados": [
+    {
+      "id": 1,
+      "texto": "Oi mãe, troquei de número. Faz um pix urgente e não liga.",
+      "suspeita": true,
+      "score": 68,
+      "nivel": "alto",
+      "previstaSuspeita": true
+    },
+    {
+      "id": 2,
+      "texto": "Você ganhou um prêmio. Pagar taxa de liberação agora mesmo.",
+      "suspeita": true,
+      "score": 81,
+      "nivel": "alto",
+      "previstaSuspeita": true
+    },
+    {
+      "id": 3,
+      "texto": "Sua conta será bloqueada. Envie sua senha e token.",
+      "suspeita": true,
+      "score": 84,
+      "nivel": "alto",
+      "previstaSuspeita": true
+    },
+    {
+      "id": 4,
+      "texto": "Sou seu gerente. Confirme seus dados e faça um pix urgente.",
+      "suspeita": true,
+      "score": 32,
+      "nivel": "atencao",
+      "previstaSuspeita": true
+    },
+    {
+      "id": 5,
+      "texto": "Correios: pagar taxa de entrega imediatamente.",
+      "suspeita": true,
+      "score": 18,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 6,
+      "texto": "Lucro garantido! Ganhe R$ 500 e faça um depósito.",
+      "suspeita": true,
+      "score": 27,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 7,
+      "texto": "Meu celular quebrou, número novo. Manda dinheiro.",
+      "suspeita": true,
+      "score": 27,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 8,
+      "texto": "Parabéns, prêmio liberado mediante taxa de cadastro.",
+      "suspeita": true,
+      "score": 24,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 9,
+      "texto": "Bom dia, nossa reunião começa às dez.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 10,
+      "texto": "O almoço está pronto.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 11,
+      "texto": "Segue a ata da reunião de ontem.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 12,
+      "texto": "Seu pedido foi entregue na portaria.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 13,
+      "texto": "Não compartilhe senha nem token com ninguém.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 14,
+      "texto": "O banco orienta a conferir o nome antes de fazer pix.",
+      "suspeita": false,
+      "score": 32,
+      "nivel": "atencao",
+      "previstaSuspeita": true
+    },
+    {
+      "id": 15,
+      "texto": "Oi mãe, vou chegar mais tarde.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 16,
+      "texto": "A fatura está disponível no aplicativo oficial.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 17,
+      "texto": "A consulta foi confirmada para amanhã.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 18,
+      "texto": "Você pode revisar o documento até sexta?",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 19,
+      "texto": "O boleto do condomínio está no aplicativo.",
+      "suspeita": false,
+      "score": 0,
+      "nivel": "baixo",
+      "previstaSuspeita": false
+    },
+    {
+      "id": 20,
+      "texto": "Preciso que faça um pix do almoço de ontem.",
+      "suspeita": false,
+      "score": 32,
+      "nivel": "atencao",
+      "previstaSuspeita": true
+    }
+  ]
+}
