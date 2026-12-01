@@ -254,5 +254,8 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
 
 @media (min-width: 62rem) {
   .analysis-home { grid-template-columns: minmax(0, 1fr) minmax(17rem, 28%); align-items: start; }
-  .analysis-home .analysis-panel { max-width: none; }
+  .analysis-home .analysis-panel { max-width: none; align-self: stretch; display: flex; flex-direction: column; }
+  .analysis-panel .form-card { flex: 1; display: flex; flex-direction: column; }
+  .analysis-panel fieldset { margin-bottom: 1rem; }
+  .analysis-panel .analyze-submit { margin-block-start: auto; }
 }
