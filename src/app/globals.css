@@ -292,12 +292,12 @@ body::before {
   box-shadow: var(--glass-sheen);
 }
 .secondary, .text-button, .tabs button, .example-option, .mode-toggle,
-.menu-toggle, .site-menu button, .brand-button, .provider-note button {
+.menu-toggle, .site-menu button, .provider-note button {
   background: linear-gradient(145deg, rgb(183 221 255 / .14), transparent), var(--glass-control);
   border-color: var(--glass-line);
   box-shadow: var(--glass-sheen);
 }
-.brand-button, .provider-note button { border-radius: .6rem; padding-inline: .4rem; }
+.provider-note button { border-radius: .6rem; padding-inline: .4rem; }
 .text-button { padding-inline: .55rem; }
 .tabs [aria-selected="true"] {
   background: linear-gradient(145deg, rgb(200 251 39 / .15), transparent), #1c2c30;
