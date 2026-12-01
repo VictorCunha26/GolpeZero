@@ -259,3 +259,63 @@ summary { cursor: pointer; min-height: 3rem; align-content: center; font-weight:
   .analysis-panel fieldset { margin-bottom: 1rem; }
   .analysis-panel .analyze-submit { margin-block-start: auto; }
 }
+
+/* Glass surfaces keep the photograph visible while keeping text readable. */
+body { isolation: isolate; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(3 9 23 / .28), rgb(3 9 23 / .18) 58%, rgb(3 9 23 / .52)),
+    url("/brand/terra-conectada.webp") center bottom / cover no-repeat;
+  pointer-events: none;
+}
+
+.site {
+  --glass-panel: rgb(10 21 42 / .83);
+  --glass-control: rgb(25 46 71 / .72);
+  --glass-line: rgb(184 218 255 / .32);
+  --glass-sheen: inset 0 1px 0 rgb(230 244 255 / .15);
+}
+.top, .card, .site-menu {
+  background: linear-gradient(155deg, rgb(144 195 245 / .11), transparent 62%), var(--glass-panel);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-sheen), 0 .8rem 2rem rgb(0 0 0 / .28);
+  backdrop-filter: blur(16px) saturate(120%);
+}
+.analysis-panel h1, .examples-panel summary, .history-panel h2,
+.step-list li, .history-entry, .upload {
+  background: linear-gradient(145deg, rgb(148 200 255 / .09), transparent), rgb(9 19 37 / .78);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-sheen);
+}
+.secondary, .text-button, .tabs button, .example-option, .mode-toggle,
+.menu-toggle, .site-menu button, .brand-button, .provider-note button {
+  background: linear-gradient(145deg, rgb(183 221 255 / .14), transparent), var(--glass-control);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-sheen);
+}
+.brand-button, .provider-note button { border-radius: .6rem; padding-inline: .4rem; }
+.text-button { padding-inline: .55rem; }
+.tabs [aria-selected="true"] {
+  background: linear-gradient(145deg, rgb(200 251 39 / .15), transparent), #1c2c30;
+  border-color: var(--lime);
+}
+.secondary:hover, .text-button:hover, .tabs button:hover, .example-option:hover:not(:disabled),
+.mode-toggle:hover, .menu-toggle:hover, .site-menu button:hover, .provider-note button:hover {
+  background-color: #263b59;
+}
+.primary {
+  background: linear-gradient(155deg, #eaffad, #c8fb27 64%, #b0e622);
+  box-shadow: inset 0 1px 0 #f9ffe0, 0 .35rem 1rem rgb(0 0 0 / .24);
+}
+.primary:hover { background: linear-gradient(155deg, #f1ffc9, #d7ff57 68%, #bbed2c); }
+.primary[aria-disabled="true"] { background: #a6bc61; }
+.easy { --glass-panel: rgb(10 21 42 / .96); --glass-control: #20314b; }
+@media (prefers-reduced-transparency: reduce) {
+  .top, .card, .site-menu { background: #0e1735; backdrop-filter: none; }
+  .site { --glass-control: #20314b; }
+}
+.top { position: relative; z-index: 1; }
